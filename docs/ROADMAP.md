@@ -1,23 +1,7 @@
-# Release gates
+# Scope and research — 2026-12-27
 
-## Current status
+Sources checked: official [README](https://github.com/anomalyco/blood/blob/dev/README.md), [package list](https://github.com/anomalyco/blood/blob/dev/pkg/README.md), [FFI guide v0.0.23](https://github.com/anomalyco/blood/blob/v0.0.23/docs/guide/ffi.md), [Wasm benchmarks](https://github.com/anomalyco/blood/tree/v0.0.23/bench/wasm), [release](https://github.com/anomalyco/blood/releases/tag/v0.0.23), and public GitHub/npm-index queries for Blood + JavaScript/TypeScript/Wasm/npm/Vite/bindings. npm view bloodkit returned E404 at research time; ownership and publishability are not reserved or guaranteed.
 
-The current implementations are **JavaScript reference prototypes**, not Blood-powered libraries. The compiler cannot be exercised through the GitHub connector. Three local test suites passed in the working environment; CI results are not yet available.
+Official Blood already supplies compiler, package manager, LSP, CSV, YAML, Markdown, diff, regex, archives, watch, walk, MCP, ABI utilities and Wasm benchmarking. Avoid duplicating them. @sigmasd/blood-wasm exposes the compiler as Wasm; avoid shipping a compiler. The narrowly scoped value here is turning an existing Wasm library into a portable typed npm tarball, not rewriting those libraries. No identical complete packager found in searches, not proof of global uniqueness or absence of unpublished plans.
 
-## Priority milestones
-
-1. On a supported machine install Blood and read the official skill: https://github.com/anomalyco/blood/blob/dev/skills/blood/SKILL.md
-2. Compile a minimal real Blood project; pin the compiler version.
-3. Implement Blood CSV or glob matching using native ABI or WebAssembly, following the official FFI guide.
-4. Differential-test the Blood implementation against JavaScript reference and established alternatives.
-5. Check npm scope/name availability; obtain permission/ownership, verify licences, test tarball installs.
-6. Add GitHub Actions matrices for appropriate supported platforms.
-7. Make Vite/TypeScript/MCP integrations optional only when useful; avoid fake download inflation.
-8. Publish performance results with methodology and reproducible commands.
-9. Publish only with explicit user approval.
-
-## Backlog
-
-BloodGlob, BloodYAML, BloodMD and BloodZip require implementation and tests.
-
-No paid API is required. Blood is pre-alpha and may change its compiler, ABI and package ecosystem.
+Next gates: inspect additional community projects and upstream roadmap before expanding; verify real Blood compilation and browser bundler install; add explicit buffer ownership/length policies rather than guessing signedness or source types; only then consider richer adapters. Measure packaging overhead and realistic workloads, and compare best algorithms. No mandatory transitive dependencies merely to increase downloads. Distribute via useful developer templates, CI recipes and user-written libraries. No public release without owner approval.

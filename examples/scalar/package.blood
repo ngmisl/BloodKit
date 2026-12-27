@@ -1,0 +1,8 @@
+Package {
+    name: "bloodkit-demo"
+    src: "."
+    entry: "demo.root"
+    toolchain: "0.0.23"
+    caps: []
+    ffi: Ffi { symbols: ["bk_*", "root"] }
+}

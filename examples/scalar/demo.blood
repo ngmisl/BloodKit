@@ -1,0 +1,23 @@
+namespace demo;
+
+@export("bk_add")
+pub fn add(a: i32, b: i32) -> i32 { a + b }
+
+@export("bk_sum_range")
+pub fn sum_range(n: i32) -> i64 {
+    let total: i64 = 0
+    let i: i32 = 0
+    while i < n {
+        total += i.to_i64()
+        i += 1
+    }
+    total
+}
+
+@export("root")
+pub fn root() -> i32 { 1 }
+
+test "scalar checks" {
+    assert add(20, 22) == 42
+    assert sum_range(1000) == 499500
+}

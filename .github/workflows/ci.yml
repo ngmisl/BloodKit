@@ -1,23 +1,43 @@
 name: CI
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  node:
+  package:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20, 22, 24]
+        node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-      - run: npm install --ignore-scripts
+          node-version: ${{ matrix.node }}
       - run: npm test
-      - run: npm run demo
-      - run: npm pack --dry-run --workspace packages/blood-csv
-      - run: npm pack --dry-run --workspace packages/blood-match
-      - run: npm pack --dry-run --workspace packages/blood-diff
+      - run: npm pack --dry-run
+  blood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install linker dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Install official pinned Blood release
+        run: |
+          curl -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-linux-x86_64.tar.gz -o "$RUNNER_TEMP/blood.tar.gz"
+          echo "22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a  $RUNNER_TEMP/blood.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+      - name: Check and compile real Blood example
+        working-directory: examples/scalar
+        env:
+          BLOOD_TOOLCHAIN: local
+        run: |
+          blood --version
+          blood check
+          blood test --engine vm
+          blood build demo.root --emit cdylib --target wasm32-unknown-unknown -o demo.wasm
+      - run: npm run verify
