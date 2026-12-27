@@ -1,0 +1,34 @@
+{
+  "name": "@bloodkit/match",
+  "version": "0.1.0",
+  "description": "Small zero-dependency POSIX glob matcher; JS reference backend",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "keywords": [
+    "glob",
+    "glob-match",
+    "pattern",
+    "bloodkit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/z99wE/BloodKit.git",
+    "directory": "packages/blood-match"
+  }
+}
