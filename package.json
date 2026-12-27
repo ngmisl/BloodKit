@@ -1,7 +1,7 @@
 {
   "name": "@viktosou/bloodkit",
   "version": "0.1.0",
-  "description": "Package freestanding Blood WebAssembly libraries for JavaScript and TypeScript",
+  "description": "Build typed npm packages from Blood WebAssembly libraries and check Wasm exports, TypeScript declarations and package size before release.",
   "type": "module",
   "bin": {
     "bloodkit": "./src/cli.js"
@@ -33,16 +33,24 @@
     "build:demo": "cd examples/scalar && blood check && blood build demo.root --emit cdylib --target wasm32-unknown-unknown -o demo.wasm"
   },
   "keywords": [
-    "blood",
-    "wasm",
+    "blood-language",
     "webassembly",
+    "wasm",
     "typescript",
-    "npm",
-    "packaging"
+    "javascript",
+    "npm-pack",
+    "abi-compatibility",
+    "release-validation",
+    "nodejs",
+    "vite"
   ],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "author": "viktosou"
+  "author": "viktosou",
+  "homepage": "https://github.com/z99wE/BloodKit#readme",
+  "bugs": {
+    "url": "https://github.com/z99wE/BloodKit/issues"
+  }
 }
