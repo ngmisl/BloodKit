@@ -21,6 +21,12 @@
 <p><a href="https://www.npmjs.com/package/@viktosou/bloodkit"><strong>npm package</strong></a> · <a href="#get-started">Install</a> · <a href="#how-bloodkit-works">Architecture</a> · <a href="#packer-neutral-release-passport">Release passport</a> · <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">Verified CI</a></p>
 </div>
 
+<p align="center">
+  <img src="docs/assets/bloodkit-cinematic.gif" width="100%" alt="BloodKit cinematic split screen: manually assembled release files on the left, the same files forming a validated npm package on the right.">
+</p>
+
+<p align="center"><strong>One library. Two release workflows.</strong><br>Illustrated comparison · <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">verified Blood compiler and browser CI evidence</a></p>
+
 BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication.
 
 ## Get started
@@ -32,7 +38,7 @@ npm install --save-dev @viktosou/bloodkit
 npx --no-install bloodkit --help
 ```
 
-## See BloodKit in action
+## Developer walkthrough
 
 <table>
   <thead>
