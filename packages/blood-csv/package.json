@@ -1,0 +1,34 @@
+{
+  "name": "@bloodkit/csv",
+  "version": "0.1.0",
+  "description": "Small zero-dependency CSV parser and serializer; JavaScript reference implementation",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "keywords": [
+    "csv",
+    "parse",
+    "serialize",
+    "bloodkit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/z99wE/BloodKit.git",
+    "directory": "packages/blood-csv"
+  }
+}
