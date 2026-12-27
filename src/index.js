@@ -86,3 +86,5 @@ export async function buildPackage({project,entry,...options}) {
   }catch(error){throw Error([error.message,error.stderr].filter(Boolean).join('\n'),{cause:error});}
   finally{await rm(work,{recursive:true,force:true});}
 }
+
+export { releaseCheck } from "./release.js";

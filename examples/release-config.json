@@ -1,0 +1,8 @@
+{
+  "directory": "generated-demo",
+  "wasm": "module.wasm",
+  "exports": ["bk_add", "bk_sum_range", "bk_byte_sum"],
+  "bindings": {"bk_byte_sum": {"params": ["bytes"], "result": "u64"}},
+  "maxWasmBytes": 16384,
+  "maxPackageBytes": 65536
+}

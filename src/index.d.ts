@@ -10,3 +10,4 @@ export declare function packWasm(options:{wasm:string;out:string;name:string;ver
 export declare function verifyPackage(directory:string):Promise<Manifest>;
 export declare function compareAbi(previous:{exports:WasmExport[]},next:{exports:WasmExport[]}):{compatible:boolean;removed:string[];changed:string[];added:string[]};
 export declare function buildPackage(options:Omit<Parameters<typeof packWasm>[0],'wasm'> & {project:string;entry:string}):Promise<Manifest>;
+export declare function releaseCheck(options:{directory:string;wasm:string;exports:string[];bindings?:Record<string,Binding>;maxWasmBytes:number;maxPackageBytes:number;baseline?:string;requireTypes?:boolean}):Promise<{format:string;package:{name:string;version:string;packedBytes:number;unpackedBytes:number;files:number};wasm:{path:string;bytes:number;sha256:string};abiSha256:string;exports:WasmExport[];passed:boolean;errors:string[]}>;

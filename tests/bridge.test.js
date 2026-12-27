@@ -4,7 +4,7 @@ import { mkdtemp,writeFile,readFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { inspectWasm,packWasm,selectExports,verifyPackage,compareAbi } from '../src/index.js';
+import { inspectWasm,packWasm,selectExports,verifyPackage,compareAbi,releaseCheck } from '../src/index.js';
 // Hand-encoded generic Wasm fixture, NOT compiled Blood. Tests packaging independently.
 const fixture=Uint8Array.from([0,97,115,109,1,0,0,0,1,7,1,96,2,127,127,1,127,3,2,1,0,7,7,1,3,97,100,100,0,0,10,9,1,7,0,32,0,32,1,106,11]);
 test('parse exact scalar signature',()=>assert.deepEqual(inspectWasm(fixture),[{name:'add',params:['i32','i32'],results:['i32']}]));
@@ -55,4 +55,20 @@ test('borrowed slice adapter refreshes memory, encodes UTF-8 and frees after a t
   const e={memory,blood_alloc(n){memory.grow(1);const p=next;next+=n;return p;},blood_free(p,n){freed.push([p,n]);},sum(p,n){return new Uint8Array(memory.buffer,p,n).reduce((a,b)=>a+b,0);},fail(){throw Error('test trap');}};
   const api=createApi({exports:e},[{name:'sum',api:{params:['utf8'],result:'u32',explicit:true}},{name:'fail',api:{params:['bytes'],result:'void',explicit:true}}]);
   assert.equal(api.sum('é'),364);assert.equal(api.sum(''),0);assert.equal(freed.length,1);assert.throws(()=>api.fail(new Uint8Array([1,2])),/test trap/);assert.equal(freed.length,2);
+});
+
+
+test('packer-neutral release passport checks published files and ABI budgets',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'bk-release-'));
+  try{
+    await writeFile(join(root,'module.wasm'),fixture);await writeFile(join(root,'LICENSE'),'fixture license');await writeFile(join(root,'index.d.ts'),'export declare function add(a:number,b:number):number;');
+    const pkg=join(root,'package.json');await writeFile(pkg,JSON.stringify({name:'foreign-packer-fixture',version:'1.0.0',types:'index.d.ts',files:['module.wasm','index.d.ts','LICENSE']}));
+    const config={directory:root,wasm:'module.wasm',exports:['add'],maxWasmBytes:100,maxPackageBytes:10000};
+    const report=await releaseCheck(config);assert.ok(report.passed);assert.equal(report.wasm.bytes,fixture.length);
+    const baseline=join(root,'baseline.json');await writeFile(baseline,JSON.stringify(report));
+    assert.ok((await releaseCheck({...config,baseline})).passed);
+    assert.ok(!(await releaseCheck({...config,maxWasmBytes:1})).passed);
+    await writeFile(pkg,JSON.stringify({name:'foreign-packer-fixture',version:'1.0.0',types:'index.d.ts',files:['index.d.ts','LICENSE']}));
+    assert.ok((await releaseCheck(config)).errors.includes('Wasm is missing from npm tarball'));
+  }finally{await rm(root,{recursive:true,force:true});}
 });
