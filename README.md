@@ -15,7 +15,7 @@
 
 BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication.
 
-[![npm release](https://img.shields.io/npm/v/@viktosou/bloodkit?label=npm&style=flat-square&color=9e3144)](https://www.npmjs.com/package/@viktosou/bloodkit) [![CI verification](https://github.com/z99wE/BloodKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/z99wE/BloodKit/actions/workflows/ci.yml) · [MIT License](https://github.com/z99wE/BloodKit/blob/main/LICENSE) · [Sponsor](https://github.com/sponsors/z99wE)
+[![npm release](https://img.shields.io/npm/v/@viktosou/bloodkit?label=npm&style=flat-square&color=9e3144)](https://www.npmjs.com/package/@viktosou/bloodkit) · [MIT License](https://github.com/z99wE/BloodKit/blob/main/LICENSE) · [Sponsor](https://github.com/sponsors/z99wE)
 
 ## Get started
 
