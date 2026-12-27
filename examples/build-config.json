@@ -1,0 +1,11 @@
+{
+  "project": "examples/scalar",
+  "entry": "demo.root",
+  "out": "generated-demo",
+  "name": "bloodkit-demo",
+  "version": "0.1.0",
+  "compilerVersion": "0.0.23",
+  "exports": ["bk_add", "bk_sum_range", "bk_byte_sum"],
+  "bindings": {"bk_byte_sum": {"params": ["bytes"], "result": "u64"}},
+  "licenseFile": "examples/scalar/LICENSE"
+}

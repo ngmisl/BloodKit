@@ -41,6 +41,14 @@ jobs:
           blood test --engine vm
           blood build demo.root --emit cdylib --target wasm32-unknown-unknown -o demo.wasm
       - run: npm run verify
+      - name: Test one-command build, packaging and ABI gate
+        env:
+          BLOOD_TOOLCHAIN: local
+        run: |
+          node src/cli.js build examples/build-config.json
+          node src/cli.js verify generated-demo
+          node src/cli.js abi-check generated-demo/bloodkit.json generated-demo/bloodkit.json
+          cd generated-demo && npm pack --dry-run
       - name: Test Vite with compiled Blood module
         env:
           BLOODKIT_WASM: examples/scalar/demo.wasm

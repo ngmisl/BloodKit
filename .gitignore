@@ -5,3 +5,5 @@ coverage/
 dist/
 .blood/
 *.wasm
+
+generated-demo/

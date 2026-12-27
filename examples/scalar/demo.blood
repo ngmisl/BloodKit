@@ -21,3 +21,13 @@ test "scalar checks" {
     assert add(20, 22) == 42
     assert sum_range(1000) == 499500
 }
+
+// ABI example only: borrowed byte slice, no host imports and no retained pointers.
+@export("bk_byte_sum")
+pub fn byte_sum(data: [u8]) -> u64 {
+    let total: u64 = 0
+    for i in 0..data.len() {
+        total += data[i].to_u64()
+    }
+    total
+}

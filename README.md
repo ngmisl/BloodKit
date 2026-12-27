@@ -1,6 +1,6 @@
 # BloodKit
 
-Independent JavaScript distribution tooling for [Blood](https://github.com/anomalyco/blood). BloodKit does **not** replace the compiler, package manager, standard library, or first-party packages. It takes an already-compiled, freestanding WebAssembly library and produces a small npm-ready ES module with exact scalar TypeScript signatures and separate Node/browser loaders. No runtime dependency on BloodKit is added to generated libraries.
+Independent JavaScript distribution tooling for [Blood](https://github.com/anomalyco/blood). BloodKit does **not** replace the compiler, package manager, standard library, or first-party packages. It takes an already-compiled, freestanding WebAssembly library and produces a small npm-ready ES module with checked scalar and explicitly annotated borrowed-buffer TypeScript signatures and separate Node/browser loaders. No runtime dependency on BloodKit is added to generated libraries.
 
 ## Status
 
@@ -27,9 +27,23 @@ To package a library, create a config (paths relative to your current working di
 
 Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not publish). Include all applicable notices in the supplied license file; the compiler version is declarative, not automatically proven. Consumers install the generated tarball and use `const api = await instantiate(); api.bk_add(20,22)` after importing `instantiate` from their package. Node entry loads filesystem bytes; browser entry uses `fetch(new URL(..., import.meta.url))`, an established asset pattern for Vite. Vite 8.4.6 successfully built the generic Wasm fixture and emitted a separate Wasm asset. Run `node tests/vite-smoke.js` to reproduce (downloads Vite into a temporary project); full browser execution still needs verification. No Vite-specific plugin is needed yet.
 
+## One-command build and release checks
+
+With the official Blood compiler installed, use `node src/cli.js build examples/build-config.json` to type-check, compile and package without hand-writing JS glue. The compiler version must match the config. This delegates to the official compiler, not a replacement. Output directories must not exist already. `node src/cli.js verify generated-demo` verifies Wasm bytes, ABI fingerprint and generated declarations; it is an integrity/consistency check, not cryptographic provenance or an audit of the whole package. `node src/cli.js abi-check old/bloodkit.json generated-demo/bloodkit.json` fails on a removed or changed public signature. It is useful as a CI release gate.
+
+## Borrowed buffers and signedness
+
+An explicit `bindings` map in the config maps a Blood `[u8]` argument to `bytes` (`Uint8Array`) or `utf8` (`string`). BloodKit verifies the flattened Wasm signature and allocator/memory exports, allocates and copies up to 16 MiB per call, refreshes views after allocations and frees temporary memory in a `finally` block. The Blood function must borrow only for the duration of the synchronous call. These wrappers have cost; benchmark end-to-end before claiming speed.
+
+```json
+{"bk_byte_sum":{"params":["bytes"],"result":"u64"}}
+```
+
+Pass this as `bindings`. The generated `.d.ts` declares `bk_byte_sum(arg0: Uint8Array): bigint`. Explicit `u32` and `u64` options validate input ranges and reinterpret unsigned return values. Without a binding, the low-level scalar interface stays unchanged. Signedness and ownership cannot be inferred from Wasm alone.
+
 ## Boundary
 
-Only import-free Wasm binaries with ordinary scalar function exports (i32, i64, f32, f64, zero/one result) are supported. `i64` is `bigint`, other scalars are `number`; Wasm integers are raw signed representations (unsigned reinterpretation is the caller's responsibility). No strings, slices, pointers, native ABI, WASI, host imports, async functions or automatic source type inference. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
+Only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, f64, zero/one result) and the explicitly declared borrowed-byte-slice convention are supported. No borrowed outputs, arbitrary pointers, mutable output buffers, native ABI, WASI, host imports, async functions or automatic source type inference. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
 
 ## Evidence
 
@@ -37,4 +51,4 @@ Only import-free Wasm binaries with ordinary scalar function exports (i32, i64, 
 
 ## Ecosystem and attribution
 
-Blood is developed by Anomaly, licensed MIT. This is an independent project, not endorsed by Anomaly. See [Anomaly's license](docs/ANOMALY-LICENSE.txt), [third-party notices](docs/ANOMALY-THIRD-PARTY-NOTICES.md), and [research](docs/ROADMAP.md). BloodKit's original integration code is MIT licensed. Do not publish before owner approval and real compiler/browser CI verification.
+Blood is developed by Anomaly, licensed MIT. This is an independent project, not endorsed by Anomaly. See [Anomaly's license](docs/ANOMALY-LICENSE.txt), [third-party notices](docs/ANOMALY-THIRD-PARTY-NOTICES.md), and [research](docs/ROADMAP.md). BloodKit's original integration code is MIT licensed. Do not publish before owner approval and real compiler/browser CI verification. See [adoption and upstream plan](docs/ADOPTION.md).

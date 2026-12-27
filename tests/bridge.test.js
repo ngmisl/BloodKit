@@ -4,7 +4,7 @@ import { mkdtemp,writeFile,readFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { inspectWasm,packWasm,selectExports } from '../src/index.js';
+import { inspectWasm,packWasm,selectExports,verifyPackage,compareAbi } from '../src/index.js';
 // Hand-encoded generic Wasm fixture, NOT compiled Blood. Tests packaging independently.
 const fixture=Uint8Array.from([0,97,115,109,1,0,0,0,1,7,1,96,2,127,127,1,127,3,2,1,0,7,7,1,3,97,100,100,0,0,10,9,1,7,0,32,0,32,1,106,11]);
 test('parse exact scalar signature',()=>assert.deepEqual(inspectWasm(fixture),[{name:'add',params:['i32','i32'],results:['i32']}]));
@@ -27,4 +27,32 @@ test('generated package tarball installs and imports in a clean npm consumer',as
     await writeFile(join(consumer,'index.js'),"import {instantiate} from 'test-bloodkit';\nconst api=await instantiate(); if(api.add(21,21)!==42)process.exit(1);\n");
     execFileSync(process.execPath,['index.js'],{cwd:consumer});
   } finally {await rm(root,{recursive:true,force:true});}
+});
+
+
+test('ABI gate and package verification detect changes',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'bk-abi-'));
+  try{
+    const wasm=join(root,'a.wasm'),out=join(root,'pkg'),licenseFile=join(root,'LICENSE');await writeFile(wasm,fixture);await writeFile(licenseFile,'test fixture');
+    const config={wasm,out,name:'test-bloodkit',exports:['add'],licenseFile,compilerVersion:'0.0.23'};
+    await assert.rejects(packWasm({...config,bindings:{add:{params:['bytes'],result:'i32'}}}),/allocator/);
+    const manifest=await packWasm({...config,bindings:{add:{params:['u32','u32'],result:'u32'}}});
+    assert.deepEqual(await verifyPackage(out),manifest);
+    const {instantiate}=await import(pathToFileURL(join(out,'node.js')).href);const api=await instantiate();
+    assert.equal(api.add(0xffffffff,1),0);assert.throws(()=>api.add(-1,1),RangeError);
+    const changed=structuredClone(manifest);changed.exports[0].api.params[0]='i32';
+    assert.deepEqual(compareAbi(manifest,changed),{compatible:false,removed:[],changed:['add'],added:[]});
+    assert.equal(compareAbi(manifest,{exports:[...manifest.exports,{name:'new',params:[],results:[]}]}).compatible,true);
+    await writeFile(join(out,'index.d.ts'),'changed');await assert.rejects(verifyPackage(out),/declarations/);
+    await writeFile(join(out,'module.wasm'),fixture.slice(0,-1));await assert.rejects(verifyPackage(out),/hash/);
+  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('borrowed slice adapter refreshes memory, encodes UTF-8 and frees after a trap',async()=>{
+  const {createApi}=await import('../src/runtime.js');
+  // Mock allocator contract only; separate real Blood example is compiled by CI.
+  const memory=new WebAssembly.Memory({initial:1});let next=16;const freed=[];
+  const e={memory,blood_alloc(n){memory.grow(1);const p=next;next+=n;return p;},blood_free(p,n){freed.push([p,n]);},sum(p,n){return new Uint8Array(memory.buffer,p,n).reduce((a,b)=>a+b,0);},fail(){throw Error('test trap');}};
+  const api=createApi({exports:e},[{name:'sum',api:{params:['utf8'],result:'u32',explicit:true}},{name:'fail',api:{params:['bytes'],result:'void',explicit:true}}]);
+  assert.equal(api.sum('é'),364);assert.equal(api.sum(''),0);assert.equal(freed.length,1);assert.throws(()=>api.fail(new Uint8Array([1,2])),/test trap/);assert.equal(freed.length,2);
 });
