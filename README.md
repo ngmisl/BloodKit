@@ -13,17 +13,13 @@
 <h1>BloodKit — Blood to npm</h1>
 <p><strong>Build. Check. Ship.</strong></p>
 <p>Package Blood WebAssembly libraries for JavaScript and TypeScript. Catch ABI breaks before release.</p>
-<a href="https://www.npmjs.com/package/@viktosou/bloodkit"><img alt="npm version" src="https://img.shields.io/npm/v/@viktosou/bloodkit?color=e4475d"></a>
-<a href="https://www.npmjs.com/package/@viktosou/bloodkit"><img alt="Monthly npm downloads" src="https://img.shields.io/npm/dm/@viktosou/bloodkit"></a>
-<a href="https://github.com/z99wE/BloodKit/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/z99wE/BloodKit/actions/workflows/ci.yml/badge.svg"></a>
-<a href="https://github.com/z99wE/BloodKit/blob/main/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-86b99e"></a>
 
-<p><a href="https://www.npmjs.com/package/@viktosou/bloodkit"><strong>npm package</strong></a> · <a href="#get-started">Install</a> · <a href="#how-bloodkit-works">Architecture</a> · <a href="#packer-neutral-release-passport">Release passport</a> · <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">Verified CI</a></p>
+<p><a href="https://www.npmjs.com/package/@viktosou/bloodkit"><strong>npm package</strong></a> · <a href="#get-started">Install</a> · <a href="#how-bloodkit-works">Architecture</a> · <a href="#packer-neutral-release-passport">Release passport</a> · <a href="https://github.com/z99wE/BloodKit/actions/runs/52134365196">Verified CI</a></p>
 </div>
 
 ![BloodKit cinematic split screen: manually assembled release files on the left, validated npm package on the right.](https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-cinematic.gif)
 
-<p align="center"><strong>One library. Two release workflows.</strong><br>Illustrated comparison · <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">verified Blood compiler and browser CI evidence</a></p>
+<p align="center"><strong>One library. Two release workflows.</strong><br>Illustrated comparison · <a href="https://github.com/z99wE/BloodKit/actions/runs/52134365196">verified Blood compiler and browser CI evidence</a></p>
 
 BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication.
 
@@ -50,7 +46,7 @@ npx --no-install bloodkit --help
         <strong>Package</strong> — generate Wasm, JS and TypeScript declarations.<br>
         <strong>Check</strong> — validate ABI, file inclusion and size budgets.<br>
         <strong>Use</strong> — import the generated library in Node or a browser.<br><br>
-        <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">See actual CI evidence</a>
+        <a href="https://github.com/z99wE/BloodKit/actions/runs/52134365196">See actual CI evidence</a>
       </td>
     </tr>
   </tbody>
@@ -68,7 +64,7 @@ npx --no-install bloodkit --help
 
 Neither workflow requires replacing the official compiler. Generated libraries have no mandatory BloodKit runtime dependency.
 
-*Illustrated workflow based on the successful [real Blood compiler and browser CI run](https://github.com/z99wE/BloodKit/actions/runs/52097766758), not a timed benchmark. The example produced a 2,969-byte Wasm module, returned 42 from addition, and passed the release check.*
+*Illustrated workflow based on the successful [real Blood compiler and browser CI run](https://github.com/z99wE/BloodKit/actions/runs/52134365196), not a timed benchmark. The example produced a 2,969-byte Wasm module, returned 42 from addition, and passed the release check.*
 
 ## How BloodKit works
 
