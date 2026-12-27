@@ -26,6 +26,34 @@ npm install --save-dev @viktosou/bloodkit
 npx --no-install bloodkit --help
 ```
 
+## GitHub Action — BloodKit Wasm Release Check
+
+Run the release passport automatically on a Linux GitHub Actions runner. It works with existing npm packaging or binding tools, and **does not publish anything**. The action installs the integrity-pinned BloodKit CLI from npm, performs the check without running lifecycle scripts, and fails the job when the release contract fails.
+
+After your build step produces the npm package and a [release config](examples/release-config.json), add:
+
+```yaml
+- name: Validate the Wasm npm release
+  id: bloodkit
+  uses: z99wE/BloodKit@action-v1.0.0
+  with:
+    config: examples/release-config.json
+
+- name: Upload release passport
+  if: always() && steps.bloodkit.outputs.report-path != ''
+  uses: actions/upload-artifact@v4
+  with:
+    name: bloodkit-release-passport
+    path: ${{ steps.bloodkit.outputs.report-path }}
+```
+
+| Input | Required | Description |
+| --- | --- | --- |
+| `config` | Yes | Relative JSON release-check configuration path. |
+| `working-directory` | No | Directory inside the checked-out workspace (default `.`). Configuration paths are resolved from here. |
+
+Outputs: `passed`, `report-path`, `abi-sha256`, `wasm-bytes`, `package-bytes`. The runner must have npm available. An ordinary Ubuntu runner works; use the standalone CLI for other platforms. No API token, compiler download, or publishing permissions are required by the action. Build your package first, use a reviewed config, and pin the action's release tag or commit SHA. The action checks packaging and ABI, not semantic compatibility or overall application security.
+
 ## Developer walkthrough
 
 <table>

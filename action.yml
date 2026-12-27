@@ -1,0 +1,28 @@
+name: BloodKit Wasm Release Check
+description: Validate Blood WebAssembly npm package files, ABI compatibility, TypeScript declarations and artifact size budgets.
+author: z99wE
+branding:
+  icon: package
+  color: red
+inputs:
+  config:
+    description: Path to a BloodKit release-check JSON config, relative to working-directory.
+    required: true
+  working-directory:
+    description: Directory inside the checked-out workspace from which config paths are resolved.
+    required: false
+    default: '.'
+outputs:
+  passed:
+    description: Whether the release passport passed (true or false).
+  report-path:
+    description: Absolute runner-local path to the JSON release passport, when available.
+  abi-sha256:
+    description: SHA-256 fingerprint of the public Wasm ABI, when available.
+  wasm-bytes:
+    description: Size of the compiled Wasm module in bytes.
+  package-bytes:
+    description: Size of the compressed npm package in bytes.
+runs:
+  using: node24
+  main: action/index.mjs

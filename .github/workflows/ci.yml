@@ -51,6 +51,39 @@ jobs:
           node src/cli.js release-check examples/release-config.json > bloodkit-release.json
           cat bloodkit-release.json
           cd generated-demo && npm pack --dry-run
+      - name: Run Marketplace action against compiled Blood package
+        id: market-pass
+        uses: ./
+        with:
+          config: examples/release-config.json
+      - name: Assert release action outputs
+        env:
+          REPORT: ${{ steps.market-pass.outputs.report-path }}
+          PASSED: ${{ steps.market-pass.outputs.passed }}
+          WASM_BYTES: ${{ steps.market-pass.outputs.wasm-bytes }}
+        run: |
+          test "$PASSED" = true
+          test "$WASM_BYTES" -gt 0
+          node -e 'const r = JSON.parse(require("fs").readFileSync(process.env.REPORT,"utf8")); if (!r.passed || r.wasm.bytes !== Number(process.env.WASM_BYTES)) process.exit(1)'
+      - name: Prepare failing release budget
+        run: node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync("examples/release-config.json")); c.maxWasmBytes=1; fs.writeFileSync("release-negative.json",JSON.stringify(c))'
+      - name: Verify Marketplace action blocks a failing release
+        id: market-fail
+        continue-on-error: true
+        uses: ./
+        with:
+          config: release-negative.json
+      - name: Assert deliberately failing action failed
+        env:
+          OUTCOME: ${{ steps.market-fail.outcome }}
+          PASSED: ${{ steps.market-fail.outputs.passed }}
+          REPORT: ${{ steps.market-fail.outputs.report-path }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$PASSED" = false
+          node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.REPORT,"utf8")); if(r.passed || !r.errors.includes("Wasm byte budget exceeded")) process.exit(1)'
+      - name: Clean generated test config
+        run: rm release-negative.json
       - name: Install and exercise both actual tarballs
         run: bash tests/installed-cli.sh
       - name: Test Vite with compiled Blood module
