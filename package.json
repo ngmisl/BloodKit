@@ -1,6 +1,6 @@
 {
   "name": "@viktosou/bloodkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build typed npm packages from Blood WebAssembly libraries and check Wasm exports, TypeScript declarations and package size before release.",
   "type": "module",
   "bin": {

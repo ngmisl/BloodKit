@@ -16,14 +16,12 @@
 <a href="https://www.npmjs.com/package/@viktosou/bloodkit"><img alt="npm version" src="https://img.shields.io/npm/v/@viktosou/bloodkit?color=e4475d"></a>
 <a href="https://www.npmjs.com/package/@viktosou/bloodkit"><img alt="Monthly npm downloads" src="https://img.shields.io/npm/dm/@viktosou/bloodkit"></a>
 <a href="https://github.com/z99wE/BloodKit/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/z99wE/BloodKit/actions/workflows/ci.yml/badge.svg"></a>
-<a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-86b99e"></a>
+<a href="https://github.com/z99wE/BloodKit/blob/main/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-86b99e"></a>
 
 <p><a href="https://www.npmjs.com/package/@viktosou/bloodkit"><strong>npm package</strong></a> · <a href="#get-started">Install</a> · <a href="#how-bloodkit-works">Architecture</a> · <a href="#packer-neutral-release-passport">Release passport</a> · <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">Verified CI</a></p>
 </div>
 
-<p align="center">
-  <img src="docs/assets/bloodkit-cinematic.gif" width="100%" alt="BloodKit cinematic split screen: manually assembled release files on the left, the same files forming a validated npm package on the right.">
-</p>
+![BloodKit cinematic split screen: manually assembled release files on the left, validated npm package on the right.](https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-cinematic.gif)
 
 <p align="center"><strong>One library. Two release workflows.</strong><br>Illustrated comparison · <a href="https://github.com/z99wE/BloodKit/actions/runs/52097766758">verified Blood compiler and browser CI evidence</a></p>
 
@@ -46,7 +44,7 @@ npx --no-install bloodkit --help
   </thead>
   <tbody>
     <tr>
-      <td width="65%"><img src="docs/assets/bloodkit-demo.gif" width="640" alt="Animated demo showing Blood compilation, npm packaging, ABI validation and JavaScript execution."></td>
+      <td width="65%"><img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-demo.gif" width="640" alt="Animated demo showing Blood compilation, npm packaging, ABI validation and JavaScript execution."></td>
       <td valign="top">
         <strong>Compile</strong> — use the official Blood compiler.<br>
         <strong>Package</strong> — generate Wasm, JS and TypeScript declarations.<br>
@@ -176,7 +174,7 @@ Only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, 
 
 ## Ecosystem and attribution
 
-Blood is developed by Anomaly, licensed MIT. This is an independent project, not endorsed by Anomaly. See [Anomaly's license](docs/ANOMALY-LICENSE.txt), [third-party notices](docs/ANOMALY-THIRD-PARTY-NOTICES.md), and [research](docs/ROADMAP.md). BloodKit's original integration code is MIT licensed. Do not publish before owner approval and real compiler/browser CI verification. See [adoption and upstream plan](docs/ADOPTION.md).
+Blood is developed by Anomaly, licensed MIT. This is an independent project, not endorsed by Anomaly. See [Anomaly's license](https://github.com/z99wE/BloodKit/blob/main/docs/ANOMALY-LICENSE.txt), [third-party notices](https://github.com/z99wE/BloodKit/blob/main/docs/ANOMALY-THIRD-PARTY-NOTICES.md), and [research](https://github.com/z99wE/BloodKit/blob/main/docs/ROADMAP.md). BloodKit's original integration code is MIT licensed. Do not publish before owner approval and real compiler/browser CI verification. See [adoption and upstream plan](https://github.com/z99wE/BloodKit/blob/main/docs/ADOPTION.md).
 
 ## Install a tested build from CI
 
