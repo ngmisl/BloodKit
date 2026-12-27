@@ -1,40 +1,94 @@
-# BloodKit for JavaScript and TypeScript
+# BloodKit — Blood to npm, JavaScript & TypeScript
 
-**Ship Blood libraries to npm. Catch breaking exports before release.**
+**Ship Blood WebAssembly libraries to npm. Catch ABI breaks before release.**
 
-BloodKit (`@viktosou/bloodkit`) is an independent CLI for developers who want to use a Blood library from Node.js or a browser. It packages freestanding WebAssembly with JavaScript loaders and TypeScript declarations. Its release check catches missing Wasm files, changes to public function signatures and packages that exceed your size budget.
+[![npm version](https://img.shields.io/npm/v/@viktosou/bloodkit?color=e4475d)](https://www.npmjs.com/package/@viktosou/bloodkit)
+[![npm downloads](https://img.shields.io/npm/dm/@viktosou/bloodkit)](https://www.npmjs.com/package/@viktosou/bloodkit)
+[![CI](https://github.com/z99wE/BloodKit/actions/workflows/ci.yml/badge.svg)](https://github.com/z99wE/BloodKit/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-86b99e)](LICENSE)
+
+BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication.
 
 ```text
-        Blood source
-             |
-      [ Blood compiler ]
-             |
-         module.wasm
-             |
-       +-- BloodKit --+
-       |              |
-   npm package    release report
-   JS + types     ABI + size
+ ____  _                 _ _  ___ _
+| __ )| | ___   ___   __| | |/ (_) |_
+|  _ \| |/ _ \ / _ \ / _` | ' /| | __|
+| |_) | | (_) | (_) | (_| | . \| | |_
+|____/|_|\___/ \___/ \__,_|_|\_\_|\__|
+
+            BLOOD  ->  WASM  ->  NPM
+                   Build. Check. Ship.
 ```
 
-### How do I install BloodKit?
+[View on npm](https://www.npmjs.com/package/@viktosou/bloodkit) · [Quick start](#quick-start-from-the-source-checkout) · [Release passport](#packer-neutral-release-passport) · [Verified CI](https://github.com/z99wE/BloodKit/actions/runs/52097766758)
 
-After the public npm release, install the scoped package as a development dependency:
+## Get started
+
+Requires Node.js 20 or later. Install as a development dependency:
 
 ```sh
 npm install --save-dev @viktosou/bloodkit
 npx --no-install bloodkit --help
 ```
 
-For the release candidate, use the [tested installable tarballs](https://github.com/z99wE/BloodKit/actions/runs/52066981029/artifacts/17959081992). The command is `bloodkit` in both cases.
+![Animated BloodKit workflow: compile Blood to Wasm, generate a typed npm package, verify its interface and release checks, then call it from JavaScript.](docs/assets/bloodkit-demo.gif)
 
-### Do my users need the Blood compiler?
+*Illustrated workflow based on the successful [real Blood compiler and browser CI run](https://github.com/z99wE/BloodKit/actions/runs/52097766758), not a timed benchmark. The example produced a 2,969-byte Wasm module, returned 42 from addition, and passed the release check.*
 
-Authors compiling source need the official Blood toolchain. Consumers install your generated npm package and call its JavaScript interface. The package includes the compiled Wasm and its loader.
+## How BloodKit works
 
-### Can I check a package built with another tool?
+```mermaid
+flowchart LR
+    A["Blood source"] --> B["Official Blood compiler"]
+    B --> C["Freestanding Wasm"]
+    C --> D["BloodKit pack / build"]
+    D --> E["npm package: Wasm + JS + types"]
+    E --> F["Node.js"]
+    E --> G["Browser / Vite"]
+    E --> H["BloodKit release passport"]
+    I["Previous ABI baseline"] --> H
+    H --> J{"Checks pass?"}
+    J -->|Yes| K["Ready for manual npm publish"]
+    J -->|No| L["Fix or review breaking change"]
+```
 
-Yes. Run `bloodkit release-check release.json` on a supported package, even if another tool generated its bindings. Use the JSON report and exit status in CI to check tarball contents, byte budgets and compatibility with a saved ABI baseline.
+## What does BloodKit do?
+
+| Capability | Benefit |
+| --- | --- |
+| Blood-to-npm packaging | Ship compiled Wasm with JavaScript ES module loaders and TypeScript declarations. |
+| WebAssembly ABI validation | Detect removed or changed exported signatures against a saved baseline. |
+| Packer-neutral release passport | Verify tarball files, license, declarations, Wasm and compressed size budgets even for packages built by other tools. |
+| Node.js and browser integration | Generated packages run in Node and work with Vite's Wasm asset handling; no required BloodKit runtime dependency. |
+| CI integration | Use exit codes and JSON reports to block unintended release regressions. |
+
+```mermaid
+flowchart TD
+    A["Candidate npm package"] --> D["release-check"]
+    B["Previous passport (optional)"] --> D
+    C["Wasm and package byte budgets"] --> D
+    D --> E["Check files and types"]
+    D --> F["Check ABI and Wasm bytes"]
+    D --> G["Check npm tarball size"]
+    E --> H["JSON report + exit status"]
+    F --> H
+    G --> H
+    H --> I["CI release decision"]
+```
+
+## Frequently asked questions
+
+### Do users need the Blood compiler?
+
+Authors compiling source need the official Blood toolchain. JavaScript consumers install the generated npm package, which contains compiled Wasm and loader code. BloodKit does not replace the compiler or ship a compiler.
+
+### Can I use another binding generator?
+
+Yes. Run `bloodkit release-check release.json` on a supported package, even if another tool generated its bindings. The CLI emits a JSON report and exit status that can be used in CI.
+
+### Is BloodKit an official Blood package?
+
+No. BloodKit is an independent MIT-licensed community integration. Blood is developed by Anomaly. BloodKit is not affiliated with or endorsed by Anomaly.
 
 ## Quick start from the source checkout
 
