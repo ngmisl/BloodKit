@@ -9,7 +9,7 @@ const tmp=await mkdtemp(join(tmpdir(),'bloodkit-demo-'));
 try {
   await readFile(wasm);
   const out=join(tmp,'package');
-  const info=await packWasm({wasm,out,name:'bloodkit-demo',compilerVersion:'0.0.23',exports:['bk_add','bk_sum_range'],licenseFile:'LICENSE'});
+  const info=await packWasm({wasm,out,name:'bloodkit-demo',compilerVersion:'0.0.23',exports:['bk_add','bk_sum_range'],licenseFile:'examples/scalar/LICENSE'});
   const {instantiate}=await import(pathToFileURL(join(out,'node.js')).href);
   const api=await instantiate();
   assert.equal(api.bk_add(20,22),42);

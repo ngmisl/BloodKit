@@ -1,1 +1,44 @@
-{"name":"bloodkit","version":"0.1.0","description":"Package freestanding Blood WebAssembly libraries for JavaScript and TypeScript","type":"module","private":true,"bin":{"bloodkit":"./src/cli.js"},"exports":{".":{"types":"./src/index.d.ts","import":"./src/index.js"}},"files":["src","README.md","LICENSE"],"engines":{"node":">=20"},"license":"MIT","repository":{"type":"git","url":"git+https://github.com/z99wE/BloodKit.git"},"scripts":{"test":"node --test tests/bridge.test.js","demo":"node examples/demo.js","bench":"node examples/bench.js","verify":"npm test && npm run demo && npm run bench"},"keywords":["blood","wasm","webassembly","typescript","npm","packaging"]}
+{
+  "name": "bloodkit",
+  "version": "0.1.0",
+  "description": "Package freestanding Blood WebAssembly libraries for JavaScript and TypeScript",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "bloodkit": "./src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/z99wE/BloodKit.git"
+  },
+  "scripts": {
+    "test": "node --test tests/bridge.test.js",
+    "demo": "node examples/demo.js",
+    "bench": "node examples/bench.js",
+    "verify": "npm test && npm run demo && npm run bench",
+    "build:demo": "cd examples/scalar && blood check && blood build demo.root --emit cdylib --target wasm32-unknown-unknown -o demo.wasm"
+  },
+  "keywords": [
+    "blood",
+    "wasm",
+    "webassembly",
+    "typescript",
+    "npm",
+    "packaging"
+  ]
+}

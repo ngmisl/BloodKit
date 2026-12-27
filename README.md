@@ -4,7 +4,7 @@ Independent JavaScript distribution tooling for [Blood](https://github.com/anoma
 
 ## Status
 
-Experimental; no npm release yet. Blood 0.0.23 is pre-alpha. The old CSV, match and diff prototypes are retained in Git history and excluded from this release. We do not claim 100× speed or universal compatibility.
+Experimental; no npm release yet. Blood 0.0.23 is pre-alpha. The old CSV, match and diff prototypes are retained in Git history and excluded from this release. See [live compiler and benchmark evidence](docs/EVIDENCE.md). We do not claim 100× speed or universal compatibility.
 
 ## Quick start
 
@@ -25,7 +25,7 @@ To package a library, create a config (paths relative to your current working di
 {"wasm":"examples/scalar/demo.wasm","out":"my-library","name":"my-blood-library","version":"0.1.0","compilerVersion":"0.0.23","exports":["bk_add","bk_sum_range"],"licenseFile":"LICENSE"}
 ```
 
-Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not publish). Include all applicable notices in the supplied license file; the compiler version is declarative, not automatically proven. Consumers install the generated tarball and use `const api = await instantiate(); api.bk_add(20,22)` after importing `instantiate` from their package. Node entry loads filesystem bytes; browser entry uses `fetch(new URL(..., import.meta.url))`, an established asset pattern for Vite. Browser bundler behavior must be tested against the intended version; no Vite-specific plugin is needed yet.
+Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not publish). Include all applicable notices in the supplied license file; the compiler version is declarative, not automatically proven. Consumers install the generated tarball and use `const api = await instantiate(); api.bk_add(20,22)` after importing `instantiate` from their package. Node entry loads filesystem bytes; browser entry uses `fetch(new URL(..., import.meta.url))`, an established asset pattern for Vite. Vite 8.4.6 successfully built the generic Wasm fixture and emitted a separate Wasm asset. Run `node tests/vite-smoke.js` to reproduce (downloads Vite into a temporary project); full browser execution still needs verification. No Vite-specific plugin is needed yet.
 
 ## Boundary
 

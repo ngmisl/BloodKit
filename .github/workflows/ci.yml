@@ -41,3 +41,14 @@ jobs:
           blood test --engine vm
           blood build demo.root --emit cdylib --target wasm32-unknown-unknown -o demo.wasm
       - run: npm run verify
+      - name: Test Vite with compiled Blood module
+        env:
+          BLOODKIT_WASM: examples/scalar/demo.wasm
+        run: node tests/vite-smoke.js
+      - name: Retain compiled demonstration
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloodkit-compiled-demo
+          path: |
+            examples/scalar/demo.wasm
+            examples/scalar/LICENSE
