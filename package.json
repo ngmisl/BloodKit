@@ -1,9 +1,8 @@
 {
-  "name": "bloodkit",
+  "name": "@viktosou/bloodkit",
   "version": "0.1.0",
   "description": "Package freestanding Blood WebAssembly libraries for JavaScript and TypeScript",
   "type": "module",
-  "private": true,
   "bin": {
     "bloodkit": "./src/cli.js"
   },
@@ -40,5 +39,10 @@
     "typescript",
     "npm",
     "packaging"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "author": "viktosou"
 }

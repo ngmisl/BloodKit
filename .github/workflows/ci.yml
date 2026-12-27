@@ -62,10 +62,20 @@ jobs:
           mkdir candidates
           npm pack --ignore-scripts --pack-destination candidates
           (cd generated-demo && npm pack --ignore-scripts --pack-destination ../candidates)
+          cd candidates
+          sha256sum *.tgz > SHA256SUMS
+          npm publish ./viktosou-bloodkit-*.tgz --access public --ignore-scripts --dry-run --json > publish-preview.json
+          mkdir "$RUNNER_TEMP/final-consumer"
+          cd "$RUNNER_TEMP/final-consumer"
+          npm init -y
+          npm install --offline --ignore-scripts --no-fund --no-audit "$GITHUB_WORKSPACE"/candidates/*.tgz
+          ./node_modules/.bin/bloodkit verify "$GITHUB_WORKSPACE/generated-demo"
+          node --input-type=module -e "import {instantiate} from 'bloodkit-demo'; if ((await instantiate()).bk_add(20,22)!==42) process.exit(1)"
+
       - uses: actions/upload-artifact@v4
         with:
           name: bloodkit-installable-packages
-          path: candidates/*.tgz
+          path: candidates/
       - name: Retain compiled demonstration
         uses: actions/upload-artifact@v4
         with:

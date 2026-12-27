@@ -4,9 +4,9 @@ Independent JavaScript distribution tooling for [Blood](https://github.com/anoma
 
 ## Status
 
-Experimental; no npm release yet. Blood 0.0.23 is pre-alpha. The old CSV, match and diff prototypes are retained in Git history and excluded from this release. See [live compiler and benchmark evidence](docs/EVIDENCE.md). We do not claim 100× speed or universal compatibility.
+Release candidate for the npm package `@viktosou/bloodkit`. The executable is `bloodkit`. Blood 0.0.23 is pre-alpha. The old CSV, match and diff prototypes are retained in Git history and excluded from this release. See [live compiler and benchmark evidence](docs/EVIDENCE.md). We do not claim 100× speed or universal compatibility.
 
-## Quick start
+## Quick start from the source checkout
 
 ```sh
 # Install Blood 0.0.23 using its official installer; Clang and wasm-ld may be required.
@@ -25,7 +25,7 @@ To package a library, create a config (paths relative to your current working di
 {"wasm":"examples/scalar/demo.wasm","out":"my-library","name":"my-blood-library","version":"0.1.0","compilerVersion":"0.0.23","exports":["bk_add","bk_sum_range"],"licenseFile":"LICENSE"}
 ```
 
-Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not publish). Include all applicable notices in the supplied license file; the compiler version is declarative, not automatically proven. Consumers install the generated tarball and use `const api = await instantiate(); api.bk_add(20,22)` after importing `instantiate` from their package. Node entry loads filesystem bytes; browser entry uses `fetch(new URL(..., import.meta.url))`, an established asset pattern for Vite. Vite 8.4.6 successfully built the generic Wasm fixture and emitted a separate Wasm asset. Run `node tests/vite-smoke.js` to reproduce (downloads Vite into a temporary project); full browser execution still needs verification. No Vite-specific plugin is needed yet.
+Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not publish). Include all applicable notices in the supplied license file; the compiler version is declarative, not automatically proven. Consumers install the generated tarball and use `const api = await instantiate(); api.bk_add(20,22)` after importing `instantiate` from their package. Node entry loads filesystem bytes; browser entry uses `fetch(new URL(..., import.meta.url))`, an established asset pattern for Vite. Vite 8.4.6 successfully built the generic Wasm fixture and emitted a separate Wasm asset. Run `node tests/vite-smoke.js` to reproduce (downloads Vite into a temporary project); the CI browser test also executes the compiled Blood example in Chromium. No Vite-specific plugin is needed yet.
 
 ## Packer-neutral release passport
 
@@ -62,7 +62,7 @@ Blood is developed by Anomaly, licensed MIT. This is an independent project, not
 Open the successful GitHub Actions run for the revision you want. Download and unzip **bloodkit-installable-packages**. It contains the CLI and an example library built with Blood. In a Node 20+ project, install them from your extracted directory:
 
 ```sh
-npm install --save-dev ./bloodkit-0.1.0.tgz
+npm install --save-dev ./viktosou-bloodkit-0.1.0.tgz
 npm install ./bloodkit-demo-0.1.0.tgz
 npx --no-install bloodkit --help
 node --input-type=module -e "import {instantiate} from 'bloodkit-demo'; console.log((await instantiate()).bk_byte_sum(Uint8Array.of(2,3)))"

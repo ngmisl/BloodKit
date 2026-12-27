@@ -1,5 +1,15 @@
-# Release status
+# Publishing BloodKit 0.1.0
 
-The npm package deliberately remains private in package.json until the owner approves a release. The previous npm publishing workflow is removed. No registry credentials or tokens are stored in this repository.
+The public npm package name is `@viktosou/bloodkit`. The unscoped registry package belongs to a different maintainer. The CLI command remains `bloodkit`.
 
-Before release: repeat successful real Blood wasm build for the new borrowed-buffer ABI; demo and benchmark logs; clean tarball install and runtime compatibility testing; Vite/browser smoke test; upstream duplicate search refresh; ownership of npm name; all licences included for generated runtime; explicit approval. Do not use the generic Wasm test fixture to claim real Blood performance.
+Use the **bloodkit-installable-packages** artifact from the successful CI run for the release commit. Extract it and verify the tarball against SHA256SUMS before publishing. CI installs the exact candidate and runs a publish dry-run. The second tarball is a demonstration library.
+
+After owner approval, use an npm session authorized for the viktosou scope, complete npm authentication, and run:
+
+```sh
+npm whoami
+npm publish ./viktosou-bloodkit-0.1.0.tgz --access public
+npm view @viktosou/bloodkit@0.1.0 dist.integrity
+```
+
+Compare the registry integrity with the value from the candidate dry-run. Making the source repository public is a separate owner decision.

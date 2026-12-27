@@ -7,7 +7,7 @@ npm pack --ignore-scripts --pack-destination "$work" >/dev/null
 mkdir "$work/consumer"
 cd "$work/consumer"
 npm init --yes >/dev/null
-npm install --offline --no-audit --no-fund --ignore-scripts "$work"/bloodkit-*.tgz
+npm install --offline --no-audit --no-fund --ignore-scripts "$work"/viktosou-bloodkit-*.tgz
 cli="$work/consumer/node_modules/.bin/bloodkit"
 cd "$root"
 "$cli" verify generated-demo
