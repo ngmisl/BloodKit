@@ -1,7 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 606" role="img" aria-label="BLOODKIT">
-  <title>BLOODKIT</title>
-  <rect width="1740" height="606" rx="28" fill="#0d1015"/>
-  <g fill="#eef2f6">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1740 606" role="img" aria-label="BLOODKIT">
+  <title>BLOODKIT — red italic action wordmark</title>
+  <defs>
+    <linearGradient id="blood-red" gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="426">
+      <stop offset="0" stop-color="#ff5b68"/>
+      <stop offset="0.45" stop-color="#f82d4a"/>
+      <stop offset="1" stop-color="#d41336"/>
+    </linearGradient>
+    <g id="wordmark">
     <rect x="1259" y="176" width="44" height="1"/>
     <rect x="1258" y="177" width="44" height="1"/>
     <rect x="1257" y="178" width="45" height="1"/>
@@ -326,5 +331,11 @@
     <rect x="1142" y="428" width="12" height="2"/>
     <rect x="1334" y="428" width="12" height="2"/>
     <rect x="1375" y="430" width="3" height="4"/>
+      </g>
+  </defs>
+  <rect width="1740" height="606" rx="28" fill="#0d1015"/>
+  <g transform="translate(76 0) skewX(-14)">
+    <use xlink:href="#wordmark" transform="translate(8 10)" fill="#570b20" stroke="#570b20" stroke-width="2"/>
+    <use xlink:href="#wordmark" fill="url(#blood-red)" stroke="url(#blood-red)" stroke-width="1.6"/>
   </g>
 </svg>
