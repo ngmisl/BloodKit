@@ -93,11 +93,11 @@ jobs:
       - name: Package downloadable release candidates
         run: |
           mkdir candidates
-          npm pack --ignore-scripts --pack-destination candidates
+          npm pack --ignore-scripts --json --pack-destination candidates > candidates/package-preview.json
           (cd generated-demo && npm pack --ignore-scripts --pack-destination ../candidates)
           cd candidates
           sha256sum *.tgz > SHA256SUMS
-          npm publish ./viktosou-bloodkit-*.tgz --access public --ignore-scripts --dry-run --json > publish-preview.json
+          node --input-type=module -e 'import fs from "node:fs"; const [p]=JSON.parse(fs.readFileSync("package-preview.json","utf8")); if(p.name!=="@viktosou/bloodkit" || !["README.md","LICENSE","package.json","src/cli.js"].every(path=>p.files.some(f=>f.path===path))) process.exit(1)'
           mkdir "$RUNNER_TEMP/final-consumer"
           cd "$RUNNER_TEMP/final-consumer"
           npm init -y
