@@ -56,3 +56,16 @@ Only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, 
 ## Ecosystem and attribution
 
 Blood is developed by Anomaly, licensed MIT. This is an independent project, not endorsed by Anomaly. See [Anomaly's license](docs/ANOMALY-LICENSE.txt), [third-party notices](docs/ANOMALY-THIRD-PARTY-NOTICES.md), and [research](docs/ROADMAP.md). BloodKit's original integration code is MIT licensed. Do not publish before owner approval and real compiler/browser CI verification. See [adoption and upstream plan](docs/ADOPTION.md).
+
+## Install a tested build from CI
+
+Open the successful GitHub Actions run for the revision you want. Download and unzip **bloodkit-installable-packages**. It contains the CLI and an example library built with Blood. In a Node 20+ project, install them from your extracted directory:
+
+```sh
+npm install --save-dev ./bloodkit-0.1.0.tgz
+npm install ./bloodkit-demo-0.1.0.tgz
+npx --no-install bloodkit --help
+node --input-type=module -e "import {instantiate} from 'bloodkit-demo'; console.log((await instantiate()).bk_byte_sum(Uint8Array.of(2,3)))"
+```
+
+The example returns `5n`. Consumers only need Node. Library authors using the build command also need the configured Blood compiler, Clang, and the Wasm linker. Verify generated loaders with the same BloodKit revision that packaged them. The browser integration test serves a Vite production build over localhost and checks its result in Chromium.

@@ -42,6 +42,8 @@ export function declarations(exports){
   return 'export interface BloodExports {\n'+exports.map(e=>{const spec=e.api??{params:e.params,result:e.results[0]??'void'};return `${'  '}${JSON.stringify(e.name)}(${spec.params.map((t,i)=>`arg${i}: ${ts(t)}`).join(', ')}): ${ts(spec.result)};`;}).join('\n')+'\n}\nexport declare function instantiate(): Promise<BloodExports>;\n';
 }
 const init = exports => `import {createApi} from './runtime.js';\nconst contracts = ${JSON.stringify(exports)};\nlet compiled;\nexport async function instantiate() {\n  const module = await (compiled ??= compile().catch(error => { compiled = undefined; throw error; }));\n  const instance = await WebAssembly.instantiate(module, {});\n  return createApi(instance,contracts);\n}\n`;
+const nodeLoader = selected => `import {readFile} from 'node:fs/promises';\nconst compile = async () => WebAssembly.compile(await readFile(new URL('./module.wasm', import.meta.url)));\n`+init(selected);
+const browserLoader = selected => `const compile = async () => {\n  const response = await fetch(new URL('./module.wasm', import.meta.url));\n  if (!response.ok) throw Error('Wasm load failed: ' + response.status);\n  return WebAssembly.compile(await response.arrayBuffer());\n};\n`+init(selected);
 export async function verifyPackage(directory){
   const dir=resolve(directory),manifest=JSON.parse(await readFile(resolve(dir,'bloodkit.json'),'utf8')),bytes=await readFile(resolve(dir,'module.wasm'));
   if(manifest.format!==2||manifest.sha256!==digest(bytes)||manifest.bytes!==bytes.length)throw Error('Wasm hash or manifest mismatch');
@@ -49,6 +51,16 @@ export async function verifyPackage(directory){
   const selected=contracts(selectExports(bytes,manifest.exports.map(e=>e.name)),bindings,inspectWasm(bytes),WebAssembly.Module.exports(new WebAssembly.Module(bytes)));
   if(abiFingerprint(selected)!==manifest.abiSha256||abiFingerprint(manifest.exports)!==manifest.abiSha256)throw Error('ABI mismatch');
   if(await readFile(resolve(dir,'index.d.ts'),'utf8')!==declarations(selected))throw Error('Type declarations mismatch');
+  const expectedFiles = {
+    'node.js': nodeLoader(selected),
+    'browser.js': browserLoader(selected),
+    'runtime.js': runtimeSource
+  };
+  for (const [file, expected] of Object.entries(expectedFiles)) {
+    if (await readFile(resolve(dir, file), 'utf8') !== expected) {
+      throw Error('Generated loader mismatch: ' + file);
+    }
+  }
   return manifest;
 }
 export async function packWasm({wasm,out,name,version='0.1.0',exports,licenseFile,compilerVersion,bindings={}}) {
@@ -62,7 +74,7 @@ export async function packWasm({wasm,out,name,version='0.1.0',exports,licenseFil
     const write=(file,data)=>writeFile(resolve(dir,file),data,{flag:'wx'});
     const meta={name,version,type:'module',license:'SEE LICENSE IN LICENSE',exports:{'.':{types:'./index.d.ts',browser:'./browser.js',node:'./node.js',default:'./browser.js'}},types:'./index.d.ts',files:['module.wasm','node.js','browser.js','index.d.ts','bloodkit.json','LICENSE','runtime.js'],sideEffects:false};
     const manifest={format:2,compilerVersion,source:basename(wasm),sha256:digest(bytes),abiSha256:abiFingerprint(selected),bytes:bytes.length,exports:selected};
-    await Promise.all([write('module.wasm',bytes),write('package.json',JSON.stringify(meta,null,2)+'\n'),write('bloodkit.json',JSON.stringify(manifest,null,2)+'\n'),write('LICENSE',license),write('index.d.ts',declarations(selected)),write('runtime.js',runtimeSource),write('node.js',`import {readFile} from 'node:fs/promises';\nconst compile = async () => WebAssembly.compile(await readFile(new URL('./module.wasm', import.meta.url)));\n`+init(selected)),write('browser.js',`const compile = async () => {\n  const response = await fetch(new URL('./module.wasm', import.meta.url));\n  if (!response.ok) throw Error('Wasm load failed: ' + response.status);\n  return WebAssembly.compile(await response.arrayBuffer());\n};\n`+init(selected))]);
+    await Promise.all([write('module.wasm',bytes),write('package.json',JSON.stringify(meta,null,2)+'\n'),write('bloodkit.json',JSON.stringify(manifest,null,2)+'\n'),write('LICENSE',license),write('index.d.ts',declarations(selected)),write('runtime.js',runtimeSource),write('node.js',nodeLoader(selected)),write('browser.js',browserLoader(selected))]);
     return manifest;
   } catch(error){await rm(dir,{recursive:true,force:true});throw error;}
 }

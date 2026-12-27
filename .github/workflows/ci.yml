@@ -51,10 +51,21 @@ jobs:
           node src/cli.js release-check examples/release-config.json > bloodkit-release.json
           cat bloodkit-release.json
           cd generated-demo && npm pack --dry-run
+      - name: Install and exercise both actual tarballs
+        run: bash tests/installed-cli.sh
       - name: Test Vite with compiled Blood module
         env:
           BLOODKIT_WASM: examples/scalar/demo.wasm
         run: node tests/vite-smoke.js
+      - name: Package downloadable release candidates
+        run: |
+          mkdir candidates
+          npm pack --ignore-scripts --pack-destination candidates
+          (cd generated-demo && npm pack --ignore-scripts --pack-destination ../candidates)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bloodkit-installable-packages
+          path: candidates/*.tgz
       - name: Retain compiled demonstration
         uses: actions/upload-artifact@v4
         with:

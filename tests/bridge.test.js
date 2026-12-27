@@ -40,6 +40,10 @@ test('ABI gate and package verification detect changes',async()=>{
     assert.deepEqual(await verifyPackage(out),manifest);
     const {instantiate}=await import(pathToFileURL(join(out,'node.js')).href);const api=await instantiate();
     assert.equal(api.add(0xffffffff,1),0);assert.throws(()=>api.add(-1,1),RangeError);
+    const loader=join(out,'node.js'),original=await readFile(loader,'utf8');
+    await writeFile(loader,original+'// altered');
+    await assert.rejects(verifyPackage(out),/loader mismatch/);
+    await writeFile(loader,original);
     const changed=structuredClone(manifest);changed.exports[0].api.params[0]='i32';
     assert.deepEqual(compareAbi(manifest,changed),{compatible:false,removed:[],changed:['add'],added:[]});
     assert.equal(compareAbi(manifest,{exports:[...manifest.exports,{name:'new',params:[],results:[]}]}).compatible,true);
