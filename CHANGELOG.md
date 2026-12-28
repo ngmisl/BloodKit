@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — Unreleased
+
+- Inspect host-importing core Wasm without instantiation, including imported function indices and common table, memory, global and tag descriptors.
+- Add detailed CLI/API metadata and an opt-in v2 release passport with host-requirement fingerprints and conservative baseline checks.
+- Keep generated loaders, verification and default release validation import-free. Preserve existing import-free manifests and comparison semantics.
+- Add regression tests for imported/re-exported functions, non-scalar types, a trapping start function, import drift and release gates.
+
 ## 0.1.2 — 2026-12-28
 
 - Add the runnable adoption lab demonstrating a passing Wasm npm release, four blocked release regressions, and a repaired release.
