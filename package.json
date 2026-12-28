@@ -1,6 +1,6 @@
 {
   "name": "@viktosou/bloodkit",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Blood-to-npm packaging and WebAssembly release validation: typed JS bindings, ABI compatibility, npm tarball contents and size budgets.",
   "type": "module",
   "bin": {
@@ -28,7 +28,7 @@
     "url": "git+https://github.com/z99wE/BloodKit.git"
   },
   "scripts": {
-    "test": "node --test tests/bridge.test.js",
+    "test": "node --test tests/bridge.test.js tests/imports.test.js",
     "demo": "node examples/demo.js",
     "bench": "node examples/bench.js",
     "verify": "npm test && npm run demo && npm run bench",
