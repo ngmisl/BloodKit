@@ -1,0 +1,32 @@
+name: Wasm release lab or integration feedback
+description: Share a real BloodKit test or compatibility result
+title: "[Adoption test]: "
+body:
+  - type: dropdown
+    id: result
+    attributes:
+      label: Test outcome
+      options:
+        - Lab passed
+        - Lab failed
+        - Own package passed
+        - Own package failed or unsupported
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BloodKit, Node.js and npm versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction and expectations
+      description: Include public links, a minimal config, or redacted output. Do not include secrets or private artifacts.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What would make BloodKit useful in your release workflow?
