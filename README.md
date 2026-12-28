@@ -319,6 +319,8 @@ The lab uses a generic hand-encoded core Wasm fixture (not compiled Blood). [Ope
 
 ## Contribute
 
+Read the [contribution and review policy](https://github.com/z99wE/BloodKit/blob/main/CONTRIBUTING.md) before proposing changes. Non-trivial changes require maintainer agreement and reproducible evidence; all paths are owned by @z99wE. If BloodKit helps your work, please [star the repository](https://github.com/z99wE/BloodKit).
+
 [Share an integration result](https://github.com/z99wE/BloodKit/issues/new?template=adoption-test.yml) · [Issues](https://github.com/z99wE/BloodKit/issues) · [Changelog](https://github.com/z99wE/BloodKit/blob/main/CHANGELOG.md) · [Adoption and upstream plan](https://github.com/z99wE/BloodKit/blob/main/docs/ADOPTION.md)
 
 For development, use Node 20+ and run `npm test`. For functional changes to the compiler integration, also run the real Blood compiler and browser checks described in CI. Include a minimal safe reproduction and expected vs. observed result; never upload credentials, private code or proprietary binaries.
