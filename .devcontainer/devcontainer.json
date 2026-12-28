@@ -1,0 +1,5 @@
+{
+  "name": "BloodKit release lab",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm --prefix examples/adoption-lab install --ignore-scripts --no-audit --no-fund --package-lock=false"
+}
