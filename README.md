@@ -28,7 +28,7 @@ npx --no-install bloodkit --help
 
 ## Try BloodKit on a real npm release workflow
 
-[Open in GitHub Codespaces](https://codespaces.new/z99wE/BloodKit?quickstart=1) or run the [interactive release lab](examples/adoption-lab/README.md) locally. It installs the published CLI and checks actual npm package candidates: a clean release, four intentionally introduced regressions, and a repaired release. No compiler, account token or publishing step is needed locally.
+[Open in GitHub Codespaces](https://codespaces.new/z99wE/BloodKit?quickstart=1) or run the [interactive release lab](https://github.com/z99wE/BloodKit/blob/main/examples/adoption-lab/README.md) locally. It installs the published CLI and checks actual npm package candidates: a clean release, four intentionally introduced regressions, and a repaired release. No compiler, account token or publishing step is needed locally.
 
 ```sh
 npm --prefix examples/adoption-lab install --ignore-scripts --no-audit --no-fund --package-lock=false
@@ -41,7 +41,7 @@ The lab uses a generic core Wasm fixture so developers can test release validati
 
 Run the release passport automatically on a Linux GitHub Actions runner. It works with existing npm packaging or binding tools, and **does not publish anything**. The action installs the integrity-pinned BloodKit CLI from npm, performs the check without running lifecycle scripts, and fails the job when the release contract fails.
 
-After your build step produces the npm package and a [release config](examples/release-config.json), add:
+After your build step produces the npm package and a [release config](https://github.com/z99wE/BloodKit/blob/main/examples/release-config.json), add:
 
 ```yaml
 - name: Validate the Wasm npm release
