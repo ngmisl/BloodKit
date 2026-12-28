@@ -3,42 +3,22 @@ import { resolve, basename } from 'node:path';
 import { contracts, abiFingerprint, digest, compareAbi } from './contract.js';
 export { compareAbi };
 const runtimeSource = await readFile(new URL('./runtime.js',import.meta.url),'utf8');
-const types = new Map([[0x7f,'i32'],[0x7e,'i64'],[0x7d,'f32'],[0x7c,'f64']]);
-const decoder = new TextDecoder('utf-8',{fatal:true});
-function reader(bytes) {
-  let i=0;
-  const byte=()=>{if(i>=bytes.length)throw Error('Truncated Wasm section');return bytes[i++];};
-  const u32=()=>{let n=0;for(let s=0;s<35;s+=7){const b=byte();n+=(b&127)*2**s;if(!(b&128)){if(n>0xffffffff)throw Error('Invalid u32');return n;}}throw Error('Invalid LEB128');};
-  const take=n=>{if(n>bytes.length-i)throw Error('Truncated Wasm section');const b=bytes.subarray(i,i+n);i+=n;return b;};
-  const vector=fn=>{const n=u32();if(n>bytes.length-i)throw Error('Invalid Wasm vector');return Array.from({length:n},fn);};
-  return {byte,u32,take,vector,name:()=>decoder.decode(take(u32())),done:()=>i===bytes.length};
-}
-/** Read selected scalar exports from a valid, freestanding Wasm binary. No compiler emulation. */
-export function inspectWasm(bytes) {
-  if(!(bytes instanceof Uint8Array))throw TypeError('Expected Uint8Array');
-  const module=new WebAssembly.Module(bytes);
-  if(WebAssembly.Module.imports(module).length)throw Error('Only import-free Wasm is supported');
-  const r=reader(bytes.subarray(8));let signatures=[],functions=[],exports=[];
-  while(!r.done()){
-    const id=r.byte(),s=reader(r.take(r.u32()));
-    if(id===1)signatures=s.vector(()=>{if(s.byte()!==0x60)throw Error('Only core function types are supported');return {params:s.vector(()=>types.get(s.byte())??'unsupported'),results:s.vector(()=>types.get(s.byte())??'unsupported')};});
-    else if(id===3)functions=s.vector(()=>s.u32());
-    else if(id===7)exports=s.vector(()=>({name:s.name(),kind:s.byte(),index:s.u32()}));
-    else continue;
-    if(!s.done())throw Error('Unsupported Wasm section encoding');
-  }
-  return exports.filter(e=>e.kind===0).map(e=>({name:e.name,...signatures[functions[e.index]]}));
-}
+import { inspectModule, inspectWasm } from './inspect.js';
+export { inspectModule, inspectWasm };
+const scalarTypes = new Set(['i32','i64','f32','f64']);
 const ts=t=>t==='i64'||t==='u64'?'bigint':t==='bytes'?'Uint8Array':t==='utf8'?'string':t==='void'?'void':'number';
 const safeName=/^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 const pkgName=/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const versionPattern=/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 export function selectExports(bytes,names){
   if(!Array.isArray(names)||!names.length||new Set(names).size!==names.length)throw Error('Explicit unique export names required');
-  const available=inspectWasm(bytes);
-  return names.map(name=>{if(typeof name!=='string'||!safeName.test(name)||['__proto__','constructor','prototype','__wasm_call_ctors','blood_alloc','blood_free'].includes(name))throw Error('Unsupported export name: '+name);const e=available.find(x=>x.name===name);if(!e||!e.params||e.results.length>1||[...e.params,...e.results].includes('unsupported'))throw Error('Unsupported scalar export: '+name);return e;});
+  const info=inspectModule(bytes);
+  if(info.imports.length)throw Error('Only import-free Wasm is supported for generated bindings');
+  const available=info.exports;
+  return names.map(name=>{if(typeof name!=='string'||!safeName.test(name)||['__proto__','constructor','prototype','__wasm_call_ctors','blood_alloc','blood_free'].includes(name))throw Error('Unsupported export name: '+name);const e=available.find(x=>x.name===name);if(!e||!e.params||e.results.length>1||[...e.params,...e.results].some(t=>!scalarTypes.has(t)))throw Error('Unsupported scalar export: '+name);return e;});
 }
 export function declarations(exports){
+  if(exports.some(e=>e.results.length>1||[...e.params,...e.results].some(t=>!scalarTypes.has(t))))throw Error('Only scalar export declarations are supported');
   return 'export interface BloodExports {\n'+exports.map(e=>{const spec=e.api??{params:e.params,result:e.results[0]??'void'};return `${'  '}${JSON.stringify(e.name)}(${spec.params.map((t,i)=>`arg${i}: ${ts(t)}`).join(', ')}): ${ts(spec.result)};`;}).join('\n')+'\n}\nexport declare function instantiate(): Promise<BloodExports>;\n';
 }
 const init = exports => `import {createApi} from './runtime.js';\nconst contracts = ${JSON.stringify(exports)};\nlet compiled;\nexport async function instantiate() {\n  const module = await (compiled ??= compile().catch(error => { compiled = undefined; throw error; }));\n  const instance = await WebAssembly.instantiate(module, {});\n  return createApi(instance,contracts);\n}\n`;
