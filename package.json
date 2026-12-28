@@ -1,7 +1,7 @@
 {
   "name": "@viktosou/bloodkit",
-  "version": "0.2.0",
-  "description": "Blood-to-npm packaging and WebAssembly release validation: typed JS bindings, ABI compatibility, npm tarball contents and size budgets.",
+  "version": "0.2.1",
+  "description": "WebAssembly npm release validation: inspect host imports, check function ABI drift, package files and size budgets, and generate Blood-to-JS bindings.",
   "type": "module",
   "bin": {
     "bloodkit": "./src/cli.js"
@@ -50,7 +50,14 @@
     "release-passport",
     "github-actions",
     "blood",
-    "npm-package"
+    "npm-package",
+    "wasm-bindgen",
+    "emscripten",
+    "host-imports",
+    "artifact-validation",
+    "release-check",
+    "webassembly-inspection",
+    "wasm-release"
   ],
   "publishConfig": {
     "access": "public",
