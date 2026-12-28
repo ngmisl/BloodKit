@@ -15,6 +15,14 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm test
       - run: npm pack --dry-run
+      - name: Run release adoption lab with packed CLI
+        if: matrix.node == 24
+        shell: bash
+        run: |
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/bloodkit-pack.json"
+          tarball=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))[0].filename' "$RUNNER_TEMP/bloodkit-pack.json")
+          npm --prefix examples/adoption-lab install --offline --ignore-scripts --no-audit --no-fund --no-save --package-lock=false "$RUNNER_TEMP/$tarball"
+          npm --prefix examples/adoption-lab test
   blood:
     runs-on: ubuntu-latest
     steps:
