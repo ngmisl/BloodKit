@@ -44,11 +44,11 @@ Start with a locally built, trusted npm package. Configure a release passport wi
 Replace each value to match your project's output. Save it as `release.json` in your project root and use:
 
 ```sh
-npm install --save-dev --save-exact @viktosou/bloodkit@0.1.1
+npm install --save-dev --save-exact @viktosou/bloodkit@0.2.0
 npx --no-install bloodkit release-check release.json
 ```
 
-For later releases, save the previous passing JSON report outside the packaged directory and set `baseline` to that file's path. Use the existing [GitHub Action](../../action.yml) if you want CI to block a failing release. BloodKit currently supports import-free scalar core Wasm only; wasm-bindgen and WASI outputs may require imports and are not automatically supported. It does not certify semantics, licence compliance, or security.
+For later releases, save the previous passing JSON report outside the packaged directory and set `baseline` to that file's path. The existing action-v1.0.0 [GitHub Action](../../action.yml) checks import-free scalar packages only. In 0.2.0, set `"allowImports": true` for inspection-only checks of supported host-importing core Wasm (such as wasm-bindgen or Emscripten output). Use the pinned CLI in CI for that mode; do not generate replacement glue. BloodKit does not supply a host runtime, certify semantics, license compliance or security. See the [main README](../../README.md) for host-import configs, boundaries and the tested public npm artifact example.
 
 ## Give feedback
 
