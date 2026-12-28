@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-28
+
+- Rewrite the npm and GitHub onboarding guide around verified WebAssembly release checks, with a public registry quickstart and explicit host-import boundaries.
+- Refresh package discovery metadata, configuration/CLI/API reference, artifact evidence, adoption lab documentation and CI examples.
+- Documentation and metadata only; no runtime code changes.
+
 ## 0.2.0 — 2026-12-28
 
 - Inspect host-importing core Wasm without instantiation, including imported function indices and common table, memory, global and tag descriptors.
