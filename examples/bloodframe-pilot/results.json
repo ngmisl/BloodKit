@@ -1,0 +1,183 @@
+{
+  "bloodkitVersion": "0.1.2",
+  "node": "v24.24.0",
+  "scope": "Public bf_* function exports only; no module instantiation",
+  "binaries": {
+    "base": {
+      "bytes": 7530,
+      "sha256": "87254a313d5446cae05f0b3cef7f751c5cd235eccf675a0e900f9c110bf00ef7",
+      "validWasm": true,
+      "revision": "2af0dafad1b4e5f3d67a45d7bbb393150cbeadba"
+    },
+    "head": {
+      "bytes": 8583,
+      "sha256": "dec616039676cc80fe16571448611425d2122520c2d90a444fa00df7b4994ee7",
+      "validWasm": true,
+      "revision": "39a02b8e0a4d7c28c343c9f241eb11c9c4ceabc3"
+    },
+    "removed": {
+      "bytes": 8571,
+      "sha256": "e55a1333363fa6d928b2544f4ac9c7d25d45bc0acfd4a7f185df9481240c90e5",
+      "validWasm": true
+    },
+    "mismatch": {
+      "bytes": 8583,
+      "sha256": "c97513476dc4c8fed3fe5f975968572a1fe6486e22a430c3adb535388a8471f5",
+      "validWasm": true
+    }
+  },
+  "signatures": {
+    "base": [
+      {
+        "name": "bf_gather",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      }
+    ],
+    "head": [
+      {
+        "name": "bf_gather",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      },
+      {
+        "name": "bf_profile",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      }
+    ],
+    "removed": [
+      {
+        "name": "bf_profile",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      }
+    ],
+    "mismatch": [
+      {
+        "name": "bf_gather",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      },
+      {
+        "name": "bf_profile",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "candidate": "base",
+      "exitCode": 0,
+      "diagnostic": {
+        "compatible": true,
+        "removed": [],
+        "changed": [],
+        "added": []
+      }
+    },
+    {
+      "candidate": "head",
+      "exitCode": 0,
+      "diagnostic": {
+        "compatible": true,
+        "removed": [],
+        "changed": [],
+        "added": [
+          "bf_profile"
+        ]
+      }
+    },
+    {
+      "candidate": "removed",
+      "exitCode": 1,
+      "diagnostic": {
+        "compatible": false,
+        "removed": [
+          "bf_gather"
+        ],
+        "changed": [],
+        "added": [
+          "bf_profile"
+        ]
+      }
+    },
+    {
+      "candidate": "mismatch",
+      "exitCode": 1,
+      "diagnostic": {
+        "compatible": false,
+        "removed": [],
+        "changed": [
+          "bf_gather"
+        ],
+        "added": [
+          "bf_profile"
+        ]
+      }
+    }
+  ]
+}

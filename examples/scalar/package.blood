@@ -4,5 +4,8 @@ Package {
     entry: "demo.root"
     toolchain: "0.0.23"
     caps: []
+    // Required for the freestanding Wasm example's exported bk_* and root symbols.
+    // No host/native library imports; caps remain empty. Do not use this as a
+    // general FFI permission template for applications.
     ffi: Ffi { symbols: ["bk_*", "root"] }
 }
