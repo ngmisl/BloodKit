@@ -52,3 +52,19 @@ node "$repo/src/cli.js" release-check release.json
 ```
 
 Repeat for the browser module or substitute one of the package paths above. Prefer named public function exports and project-specific budgets for real release gates. Only unpack trusted artifacts in temporary directories. The report does not test that the module can instantiate or that any host implements its required imports.
+
+## Follow-up tests against newer published artifacts
+
+The registry version of BloodKit 0.2.0 was subsequently installed in an empty project and its CLI used for the README quickstart. The verified registry package integrity matched the tested tarball. Additional host-import checks were performed on Linux / Node 24.24.0 / npm 11.21.3; none of the third-party Wasm modules or lifecycle scripts were executed.
+
+| Package/version | Wasm file | Raw bytes | Imports | Function exports | Release policy |
+| --- | --- | ---: | ---: | ---: | --- |
+| svgplot-wasm@2.5.0 | line-engine.wasm | 827,860 | 35 | 8 | Pass |
+| open-industries@0.3.1 | public/vendor/occt-import-js.wasm | 7,604,031 | 52 | 13 | Failed generic license/types inclusion policy |
+| open-industries@0.3.1 | node_modules/@forma/runtime/pkg/forma_wasm_bg.wasm | 1,059,386 | 7 | 23 | Failed generic license/types inclusion policy |
+| @grafeo-db/wasm@0.6.4 | grafeo_wasm_bg.wasm | 7,186,777 | 82 | 94 | Failed generic license-file inclusion policy |
+| @grafeo-db/wasm-lite@0.6.4 | grafeo_wasm_bg.wasm | 4,881,508 | 82 | 58 | Failed generic license-file inclusion policy |
+
+For SVGPlot 2.5.0, the npm dry-run package size was 825,181 bytes; both 1,000,000-byte limits passed. The Wasm SHA-256 was `fcbc1631fc1c2c3b09862b048ed3ee27964a78b45f4f6cff6d2c9581b9419ca4`. The two 0.3.1 OpenIndustries Wasm hashes matched their respective 0.3.0 binaries. Grafeo's manifests declared Apache-2.0 but the extracted tarballs did not include a recognized license filename; this is a checker-policy observation, not a legal finding.
+
+These observations are tied to the exact tested package versions, not all versions or toolchains. They are not proof of runtime compatibility or adoption by the respective maintainers.

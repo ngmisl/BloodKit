@@ -1,247 +1,328 @@
 <div align="center">
-
-<img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-logo.svg" alt="BLOODKIT segmented wordmark" width="560">
-
-<h1>BloodKit — Blood to npm</h1>
-<p><strong>Build. Check. Ship.</strong></p>
-<p>Package Blood WebAssembly libraries for JavaScript and TypeScript. Catch ABI breaks before release.</p>
-
-<p><a href="https://www.npmjs.com/package/@viktosou/bloodkit"><strong>npm package</strong></a> · <a href="#get-started">Install</a> · <a href="#how-bloodkit-works">Architecture</a> · <a href="#packer-neutral-release-passport">Release passport</a> · <a href="https://github.com/z99wE/BloodKit/actions/runs/52134697753">Verified CI</a></p>
+  <img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-logo.svg" alt="BLOODKIT" width="560">
+  <h1>BloodKit</h1>
+  <p><strong>Build. Check. Ship.</strong></p>
+  <p>WebAssembly release validation for npm. Blood-to-JavaScript packaging when you need it.</p>
+  <p><a href="https://www.npmjs.com/package/@viktosou/bloodkit">npm</a> · <a href="#quickstart">Quickstart</a> · <a href="#release-validation-for-existing-wasm-packages">Release validation</a> · <a href="#github-actions">GitHub Actions</a> · <a href="#evidence">Evidence</a></p>
+  <img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-cinematic.gif" alt="Illustration comparing manual WebAssembly packaging with the BloodKit release workflow" width="100%">
 </div>
 
-![BloodKit cinematic split screen: manually assembled release files on the left, validated npm package on the right.](https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-cinematic.gif)
+BloodKit checks whether a WebAssembly npm package contains the files it promises, stays within its size budget, and preserves its selected public function signatures and host import requirements between releases. It produces a machine-readable **release passport** and exits nonzero when a configured check fails.
 
-<p align="center"><strong>One library. Two release workflows.</strong><br>Illustrated comparison · <a href="https://github.com/z99wE/BloodKit/actions/runs/52134697753">verified Blood compiler and browser CI evidence</a></p>
+For authors using the [Blood programming language](https://github.com/anomalyco/blood), it also provides optional import-free Wasm packaging with JavaScript loaders and TypeScript declarations. For Rust/wasm-bindgen, C++/Emscripten and other supported core Wasm outputs, keep your existing compiler, bindings and runtime: use BloodKit solely as an inspection and release gate.
 
-BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication. The opt-in inspection-only mode also supports host-importing core Wasm from other toolchains, including wasm-bindgen and Emscripten.
+**MIT licensed · zero runtime dependencies · Node.js 20+ · no API key, paid service or publish credentials required for checks.**
 
-[![npm release](https://img.shields.io/npm/v/@viktosou/bloodkit?label=npm&style=flat-square&color=9e3144)](https://www.npmjs.com/package/@viktosou/bloodkit) · [MIT License](https://github.com/z99wE/BloodKit/blob/main/LICENSE) · [Sponsor](https://github.com/sponsors/z99wE)
+## Quickstart
 
-## Get started
-
-Requires Node.js 20 or later. Install as a development dependency:
+Install as a pinned development dependency in the project that creates your npm package:
 
 ```sh
-npm install --save-dev @viktosou/bloodkit
+npm install --save-dev --save-exact @viktosou/bloodkit
 npx --no-install bloodkit --help
 ```
 
-## Try BloodKit on a real npm release workflow
-
-[Open in GitHub Codespaces](https://codespaces.new/z99wE/BloodKit?quickstart=1) or run the [interactive release lab](https://github.com/z99wE/BloodKit/blob/main/examples/adoption-lab/README.md) locally. It installs the published CLI and checks actual npm package candidates: a clean release, four intentionally introduced regressions, and a repaired release. No compiler, account token or publishing step is needed locally.
+Already have a compiled Wasm file?
 
 ```sh
-npm --prefix examples/adoption-lab install --ignore-scripts --no-audit --no-fund --package-lock=false
-npm --prefix examples/adoption-lab test
+npx --no-install bloodkit inspect --details path/to/module.wasm
 ```
 
-The lab uses a generic core Wasm fixture so developers can test release validation independently of Blood. It is not a compiled Blood benchmark. Bring your own supported npm artifact and [share your results](https://github.com/z99wE/BloodKit/issues/new?template=adoption-test.yml).
+You get the function signatures, host imports and exported names/kinds as JSON. Inspection validates/compiles metadata through the Node WebAssembly engine; it does **not** instantiate the module, execute its start function or call any host function.
 
-## GitHub Action — BloodKit Wasm Release Check
+### Try a real npm artifact
 
-Run the release passport automatically on a Linux GitHub Actions runner. It works with existing npm packaging or binding tools, and **does not publish anything**. The action installs the integrity-pinned BloodKit CLI from npm, performs the check without running lifecycle scripts, and fails the job when the release contract fails.
-
-After your build step produces the npm package and a [release config](https://github.com/z99wE/BloodKit/blob/main/examples/release-config.json), add:
-
-```yaml
-- name: Validate the Wasm npm release
-  id: bloodkit
-  uses: z99wE/BloodKit@action-v1.0.0
-  with:
-    config: examples/release-config.json
-
-- name: Upload release passport
-  if: always() && steps.bloodkit.outputs.report-path != ''
-  uses: actions/upload-artifact@v4
-  with:
-    name: bloodkit-release-passport
-    path: ${{ steps.bloodkit.outputs.report-path }}
-```
-
-| Input | Required | Description |
-| --- | --- | --- |
-| `config` | Yes | Relative JSON release-check configuration path. |
-| `working-directory` | No | Directory inside the checked-out workspace (default `.`). Configuration paths are resolved from here. |
-
-Outputs: `passed`, `report-path`, `abi-sha256`, `wasm-bytes`, `package-bytes`. The runner must have npm available. An ordinary Ubuntu runner works; use the standalone CLI for other platforms. No API token, compiler download, or publishing permissions are required by the action. Build your package first, use a reviewed config, and pin the action's release tag or commit SHA. The action checks packaging and ABI, not semantic compatibility or overall application security.
-
-## Developer walkthrough
-
-<table>
-  <thead>
-    <tr><th align="left">BloodKit workflow</th><th align="left">What it delivers</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td width="65%"><img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-demo.gif" width="640" alt="Animated demo showing Blood compilation, npm packaging, ABI validation and JavaScript execution."></td>
-      <td valign="top">
-        <strong>Compile</strong> — use the official Blood compiler.<br>
-        <strong>Package</strong> — generate Wasm, JS and TypeScript declarations.<br>
-        <strong>Check</strong> — validate ABI, file inclusion and size budgets.<br>
-        <strong>Use</strong> — import the generated library in Node or a browser.<br><br>
-        <a href="https://github.com/z99wE/BloodKit/actions/runs/52134697753">See actual CI evidence</a>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-### Manual packaging vs. BloodKit
-
-| Without a release toolkit | With BloodKit |
-| --- | --- |
-| Assemble JavaScript loaders and type declarations yourself | Generate supported loaders and declarations with one config |
-| Manually inspect npm tarball contents | Check actual included files with the release passport |
-| Track exported Wasm signatures by hand | Compare public ABI signatures against a saved baseline |
-| Manually review artifact sizes | Enforce configured Wasm and package byte budgets |
-| Write independent checks for every release | Use one JSON report and exit status in CI |
-
-Neither workflow requires replacing the official compiler. Generated libraries have no mandatory BloodKit runtime dependency.
-
-*Illustrated workflow based on the successful [real Blood compiler and browser CI run](https://github.com/z99wE/BloodKit/actions/runs/52134697753), not a timed benchmark. The example produced a 2,969-byte Wasm module, returned 42 from addition, and passed the release check.*
-
-## How BloodKit works
-
-```mermaid
-flowchart LR
-    A["Blood source"] --> B["Official Blood compiler"]
-    B --> C["Freestanding Wasm"]
-    C --> D["BloodKit pack / build"]
-    D --> E["npm package: Wasm + JS + types"]
-    E --> F["Node.js"]
-    E --> G["Browser / Vite"]
-    E --> H["BloodKit release passport"]
-    I["Previous ABI baseline"] --> H
-    H --> J{"Checks pass?"}
-    J -->|Yes| K["Ready for manual npm publish"]
-    J -->|No| L["Fix or review breaking change"]
-```
-
-## What does BloodKit do?
-
-| Capability | Benefit |
-| --- | --- |
-| Blood-to-npm packaging | Ship compiled Wasm with JavaScript ES module loaders and TypeScript declarations. |
-| WebAssembly ABI validation | Detect removed or changed exported signatures against a saved baseline. |
-| Packer-neutral release passport | Verify tarball files, license, declarations, Wasm and compressed size budgets even for packages built by other tools. |
-| Node.js and browser integration | Generated packages run in Node and work with Vite's Wasm asset handling; no required BloodKit runtime dependency. |
-| CI integration | Use exit codes and JSON reports to block unintended release regressions. |
-
-```mermaid
-flowchart TD
-    A["Candidate npm package"] --> D["release-check"]
-    B["Previous passport (optional)"] --> D
-    C["Wasm and package byte budgets"] --> D
-    D --> E["Check files and types"]
-    D --> F["Check ABI and Wasm bytes"]
-    D --> G["Check npm tarball size"]
-    E --> H["JSON report + exit status"]
-    F --> H
-    G --> H
-    H --> I["CI release decision"]
-```
-
-## Frequently asked questions
-
-### Do users need the Blood compiler?
-
-Authors compiling source need the official Blood toolchain. JavaScript consumers install the generated npm package, which contains compiled Wasm and loader code. BloodKit does not replace the compiler or ship a compiler.
-
-### Can I use another binding generator?
-
-Yes. Run `bloodkit release-check release.json` on a supported package, even if another tool generated its bindings. The CLI emits a JSON report and exit status that can be used in CI.
-
-### Is BloodKit an official Blood package?
-
-No. BloodKit is an independent MIT-licensed community integration. Blood is developed by Anomaly. BloodKit is not affiliated with or endorsed by Anomaly.
-
-## Quick start from the source checkout
+This independent example uses the publicly released Emscripten-based `svgplot-wasm@2.5.0`. Run in a new temporary directory on macOS/Linux with Node 20+ and npm. No Blood compiler or third-party runtime execution is needed.
 
 ```sh
-# Install Blood 0.0.23 using its official installer; Clang and wasm-ld may be required.
-cd examples/scalar
-blood check
-blood build demo.root --emit cdylib --target wasm32-unknown-unknown -o demo.wasm
-cd ../..
-node src/cli.js inspect examples/scalar/demo.wasm
-npm run demo
-npm run bench
+mkdir bloodkit-try && cd bloodkit-try
+npm init -y
+npm install --save-dev --save-exact --ignore-scripts @viktosou/bloodkit@0.2.0
+npm pack --ignore-scripts svgplot-wasm@2.5.0
+tar -xzf svgplot-wasm-2.5.0.tgz
+npx --no-install bloodkit inspect --details package/line-engine.wasm > inspection.json
 ```
 
-To package a library, create a config (paths relative to your current working directory):
-
-```json
-{"wasm":"examples/scalar/demo.wasm","out":"my-library","name":"my-blood-library","version":"0.1.0","compilerVersion":"0.0.23","exports":["bk_add","bk_sum_range"],"licenseFile":"LICENSE"}
-```
-
-Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not publish). Include all applicable notices in the supplied license file; the compiler version is declarative, not automatically proven. Consumers install the generated tarball and use `const api = await instantiate(); api.bk_add(20,22)` after importing `instantiate` from their package. Node entry loads filesystem bytes; browser entry uses `fetch(new URL(..., import.meta.url))`, an established asset pattern for Vite. Vite 8.4.6 successfully built the generic Wasm fixture and emitted a separate Wasm asset. Run `node tests/vite-smoke.js` to reproduce (downloads Vite into a temporary project); the CI browser test also executes the compiled Blood example in Chromium. No Vite-specific plugin is needed yet.
-
-## Packer-neutral release passport
-
-`node src/cli.js release-check examples/release-config.json` checks a package regardless of how its JS glue was made: actual npm dry-run file inclusion, declared types, license file, Wasm and compressed package size budgets, Wasm hash and public ABI compatibility against an optional previous passport. It does not run lifecycle scripts, install, execute or publish the package. It is a check, not a security audit or proof of semantic compatibility. Upstream binding suggestions and the existing `vite-plugin-blood` project overlap with our optional glue; use whichever binding tool suits the project and keep BloodKit as the release gate.
-
-## Inspect host-importing WebAssembly (0.2.0)
-
-Use BloodKit as a release checker for an existing npm package, including core Wasm built with wasm-bindgen, Emscripten or another toolchain. Keep the project's own JavaScript glue and runtime.
-
-```sh
-bloodkit inspect --details path/to/module.wasm
-bloodkit release-check release.json > passport.json
-```
-
-Example `release.json` (run from the package root):
+Create `release.json` beside the extracted `package` directory:
 
 ```json
 {
-  "directory": ".",
-  "wasm": "dist/module.wasm",
+  "directory": "package",
+  "wasm": "line-engine.wasm",
   "allowImports": true,
-  "exports": ["public_function"],
-  "maxWasmBytes": 2000000,
-  "maxPackageBytes": 3000000
+  "exports": "all",
+  "maxWasmBytes": 1000000,
+  "maxPackageBytes": 1000000
 }
 ```
 
-Replace the path, names and budgets with your project's actual contract. For an exploration-only inventory, use `"exports": "all"`; production baselines should select the intended stable function exports. Add `"baseline": "previous-passport.json"` to compare against a trusted previous release. The opt-in v2 passport records all host import descriptors and an order-independent `importsSha256`, alongside the function-export ABI fingerprint and file/size checks. Newly required or changed imports fail compatibility; removed imports and added function exports are allowed. Changes to imported memory/table limits are conservatively treated as incompatible. Exported non-function names/kinds appear in `inspect --details` but are not part of the public function ABI fingerprint.
+```sh
+npx --no-install bloodkit release-check release.json > passport.json
+node -e 'const r=require("./passport.json"); console.log({passed:r.passed, imports:r.imports.length, functions:r.exports.length, wasmBytes:r.wasm.bytes, packageBytes:r.package.packedBytes})'
+```
 
-The inspector validates the binary using the host WebAssembly engine and reads function imports, tables, memories, globals and tags, including common reference/SIMD value types and multi-result function signatures. It never instantiates the binary, calls a host function, or runs a start function. Unsupported GC/typed-reference, memory64/table64, custom page-size or other unsupported encodings fail rather than guessing. Engine features vary by Node version; this is not a semantic compatibility, security or reproducibility proof. See the [published-artifact inspection evidence](https://github.com/z99wE/BloodKit/blob/main/docs/HOST-IMPORTS-EVIDENCE.md) for real npm package results and reproduction commands.
+Verified against the published BloodKit 0.2.0 CLI: `passed: true`, 35 imports, 8 exported functions, 827,860 Wasm bytes, and 825,181 compressed npm dry-run bytes on Node 24.24.0/npm 11.21.3. This is an artifact-inspection smoke test, not a runtime or speed benchmark. SVGPlot is an independent project; this example does not imply endorsement.
 
-`pack`, `build`, `verify` and generated bindings remain import-free and scalar-only. A default release-check still rejects host imports; the new mode must be enabled explicitly. The published Marketplace action tag `action-v1.0.0` remains pinned to its existing CLI; use the 0.2.0 CLI for this new mode after release.
+## Choose your workflow
 
-## One-command build and release checks
+| Your existing project | What BloodKit adds | What stays yours |
+| --- | --- | --- |
+| Blood library, no JS bindings yet | Optional Wasm packaging, JS loaders, TypeScript declarations | Official Blood compiler and library code |
+| Rust / wasm-bindgen / wasm-pack | Host-import inspection, function ABI and npm release checks | Rust compiler, wasm-bindgen glue |
+| C/C++ / Emscripten | Host-import inspection, export drift and package budgets | Emscripten loader and execution environment |
+| Existing JS/TS Wasm npm package | Pack-list checks, fingerprints, JSON reports, baseline comparisons | Your build, runtime and publisher |
 
-With the official Blood compiler installed, use `node src/cli.js build examples/build-config.json` to type-check, compile and package without hand-writing JS glue. The compiler version must match the config. This delegates to the official compiler, not a replacement. Output directories must not exist already. `node src/cli.js verify generated-demo` verifies Wasm bytes, ABI fingerprint and generated declarations; it is an integrity/consistency check, not cryptographic provenance or an audit of the whole package. `node src/cli.js abi-check old/bloodkit.json generated-demo/bloodkit.json` fails on a removed or changed public signature. It is useful as a CI release gate.
+BloodKit makes no assumption about the source language in inspection-only mode. See [supported Wasm boundaries](#supported-wasm-boundaries) before adopting it.
 
-## Borrowed buffers and signedness
+```mermaid
+flowchart LR
+    A["Blood compiler"] --> B["Compiled Wasm"]
+    B --> C["Optional BloodKit pack"]
+    C --> D["npm candidate"]
+    E["Existing Rust / C++ / other build"] --> D
+    D --> F["BloodKit release-check"]
+    G["Previous trusted passport"] --> F
+    F --> H{"Contract passes?"}
+    H -->|Yes| I["Existing consumer tests and publish workflow"]
+    H -->|No| J["Review or fix"]
+```
 
-An explicit `bindings` map in the config maps a Blood `[u8]` argument to `bytes` (`Uint8Array`) or `utf8` (`string`). BloodKit verifies the flattened Wasm signature and allocator/memory exports, allocates and copies up to 16 MiB per call, refreshes views after allocations and frees temporary memory in a `finally` block. The Blood function must borrow only for the duration of the synchronous call. These wrappers have cost; benchmark end-to-end before claiming speed.
+## Release validation for existing Wasm packages
+
+Build your npm package using its existing compiler and binding tools. Point BloodKit at the built package directory (not the project source unless that is the package root).
+
+Example, from the project root:
+
+```json
+{
+  "directory": "dist/pkg",
+  "wasm": "module.wasm",
+  "allowImports": true,
+  "exports": ["public_function"],
+  "maxWasmBytes": 2000000,
+  "maxPackageBytes": 3000000,
+  "requireTypes": true
+}
+```
+
+Replace the paths, selected exported function names and byte budgets with your actual release contract. Use `inspect --details` to find the names first. Use `"exports": "all"` only if you intend to inventory every raw exported function; stable named exports are preferable for a maintained ABI baseline.
+
+```sh
+mkdir -p reports
+npx --no-install bloodkit release-check release.json > reports/current.json
+```
+
+Store reports outside the packaged directory, so they are not accidentally included in the next npm tarball. The CLI produces JSON on stdout, exits with status 0 for a passing check and status 1 for a failed check or invalid configuration. A configuration/parse error can produce stderr without a JSON report.
+
+### Configuration reference
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `directory` | Yes | Built npm package directory, relative to the CLI working directory (or absolute). |
+| `wasm` | Yes | Wasm path inside that directory. |
+| `exports` | Yes | Unique explicit function names; `"all"` is available in inspection-only mode. |
+| `maxWasmBytes` | Yes | Positive integer raw Wasm byte limit. |
+| `maxPackageBytes` | Yes | Positive integer compressed npm dry-run tarball byte limit. |
+| `allowImports` | No | Default `false`. Set `true` for host-import inspection and raw function signatures. |
+| `requireTypes` | No | Default `true`. Checks the declared entry-point TypeScript file is packed. Set `false` only if types are intentionally not part of your contract. |
+| `baseline` | No | Path to the trusted previous JSON passport, relative to CLI working directory. |
+| `bindings` | No | Explicit signedness/borrowed-buffer contract for import-free scalar mode only; omit in inspection-only mode. |
+
+### What passes or fails?
+
+| Check | What is actually measured |
+| --- | --- |
+| Wasm inclusion | The configured binary appears in npm's dry-run packing list. |
+| License file | A conventional LICENSE, LICENCE or COPYING filename is included; not a license-compliance audit. |
+| Type declarations | The root declared types entry appears in the packing list; not a TypeScript API consistency check. |
+| Artifact budgets | Raw Wasm bytes and compressed npm dry-run bytes. |
+| Public function ABI | Selected function names, parameter/result types and explicit binding contracts, compared to the baseline. |
+| Host requirements | In opt-in mode, all imported functions, tables, memories, globals and tags, compared to the baseline. |
+
+A release passport contains `package`, `wasm` (path, bytes, SHA-256), `abiSha256`, `exports`, `passed` and `errors`. Inspection-only mode adds `imports` and the order-independent `importsSha256`. A provided baseline adds `compatibility`.
+
+The checker runs `npm pack --dry-run --json --ignore-scripts` in the candidate directory. It does not create or publish the actual tarball, execute package lifecycle scripts, or prove that a separately published artifact matches the candidate. For exact-artifact release workflows, keep your existing tarball digest, clean consumer tests and publication of the same tested file.
+
+### Block accidental breaking changes
+
+1. Run a passing release check on the last approved release.
+2. Save that report as a reviewed baseline, e.g. `reports/baseline.json`.
+3. Add `"baseline": "reports/baseline.json"` to the next release config.
+4. Re-run the check after each candidate build.
+
+You can compare two existing passports directly:
+
+```sh
+npx --no-install bloodkit abi-check reports/baseline.json reports/current.json
+```
+
+| Change to the contract | Result |
+| --- | --- |
+| Add a selected function export | Compatible |
+| Remove a previously selected function export | Breaking |
+| Change a selected function signature | Breaking |
+| Add or change a required host import | Breaking |
+| Remove an entire host import name | Compatible |
+| Change an imported memory/table limit | Conservatively breaking |
+
+When a breaking change is intentional, update the reviewed baseline and version the library appropriately. A matching fingerprint does not prove identical output, behavior, security or provenance.
+
+## GitHub Actions
+
+Use the standalone npm CLI in CI for the full 0.2.0 inspection feature. Install it as an exact dev dependency and commit the lockfile. In your existing workflow, run this after installing dependencies and building your package:
+
+```yaml
+- name: Validate Wasm npm release
+  run: |
+    mkdir -p reports
+    npx --no-install bloodkit release-check release.json > reports/current.json
+
+- name: Upload release passport
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: bloodkit-release-passport
+    path: reports/current.json
+```
+
+Use your normal `npm ci` and build steps before this gate. The failing command fails the job; uploading a report does not override the failure. For a production workflow, pin third-party actions to reviewed commit SHAs.
+
+The existing [BloodKit Wasm Release Check GitHub Action](https://github.com/z99wE/BloodKit/blob/action-v1.0.0/action.yml) is also available for **import-free scalar** packages. Its immutable `action-v1.0.0` tag uses an integrity-pinned 0.1.1 CLI, so it does **not** support the new host-import passport yet.
+
+```yaml
+- name: Check an import-free Wasm package
+  id: bloodkit
+  uses: z99wE/BloodKit@action-v1.0.0
+  with:
+    config: release.json
+```
+
+Inputs: `config` (required), `working-directory` (optional). Outputs: `passed`, `report-path`, `abi-sha256`, `wasm-bytes`, `package-bytes`. Runs on Linux GitHub Actions with npm available. No publication permissions are required. Use the standalone pinned CLI above for host-importing modules.
+
+## Package Blood libraries for JavaScript and TypeScript
+
+<img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-demo.gif" alt="Developer walkthrough: compile Blood, package Wasm, check the ABI and call from JavaScript" width="760">
+
+BloodKit delegates compilation to the official Blood compiler. It does not replace the toolchain, package manager or bundler. The optional packaging workflow supports import-free scalar core Wasm and explicitly declared borrowed-byte buffers.
+
+To reproduce the real compiled example, clone the repo and install the official Blood 0.0.23 toolchain plus Clang/wasm-ld as required. From the checkout root, with no existing `generated-demo` directory:
+
+```sh
+node src/cli.js build examples/build-config.json
+node src/cli.js verify generated-demo
+node src/cli.js release-check examples/release-config.json
+(cd generated-demo && npm pack --ignore-scripts)
+```
+
+[See the actual build configuration](https://github.com/z99wE/BloodKit/blob/main/examples/build-config.json) and [release configuration](https://github.com/z99wE/BloodKit/blob/main/examples/release-config.json).
+
+Install the resulting `generated-demo/bloodkit-demo-0.1.0.tgz` in a separate Node project, then call the generated module:
+
+```js
+import { instantiate } from 'bloodkit-demo';
+
+const api = await instantiate();
+console.log(api.bk_add(20, 22));                    // 42
+console.log(api.bk_byte_sum(Uint8Array.of(2, 3)));   // 5n
+```
+
+Generated packages include the Wasm, Node and browser ESM loaders, TypeScript declarations, a BloodKit manifest and supplied license. Consumers do not need the Blood compiler, a BloodKit runtime dependency or any paid API. Vite/Chromium and Node consumption are exercised in the real compiler CI.
+
+Already compiled the Wasm yourself? Use `bloodkit pack config.json` instead of `build`. A pack configuration specifies `wasm`, `out`, `name`, `version`, `compilerVersion`, `exports` and `licenseFile` (plus optional `bindings`). Output directories must not already exist. Compiler version is declarative in `pack`; `build` checks the installed version.
+
+For borrowed `[u8]` inputs, define explicit bindings, for example:
 
 ```json
 {"bk_byte_sum":{"params":["bytes"],"result":"u64"}}
 ```
 
-Pass this as `bindings`. The generated `.d.ts` declares `bk_byte_sum(arg0: Uint8Array): bigint`. Explicit `u32` and `u64` options validate input ranges and reinterpret unsigned return values. Without a binding, the low-level scalar interface stays unchanged. Signedness and ownership cannot be inferred from Wasm alone.
+Pass this map as `bindings`. The generated wrapper accepts a `Uint8Array` and returns `bigint`; `utf8` accepts a string. The module must provide the expected allocator and memory exports and borrow only for the synchronous call. Buffers are copied (up to 16 MiB per call) and freed in a finally block. Signedness and memory ownership cannot be inferred from Wasm. Measure end-to-end performance for your workload.
 
-## Boundary
+## CLI and JavaScript API
 
-Generated packages support only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, f64, zero/one result) and the explicitly declared borrowed-byte-slice convention. Generated bindings do not support borrowed outputs, arbitrary pointers, mutable output buffers, native ABI, WASI, host imports, async functions or automatic source type inference. Inspection-only support does not provide a WASI or host runtime. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
+| Command | Purpose |
+| --- | --- |
+| `bloodkit inspect module.wasm` | JSON list of raw function exports/signatures. |
+| `bloodkit inspect --details module.wasm` | JSON import descriptors and export metadata. |
+| `bloodkit release-check release.json` | Run npm candidate checks and emit the release passport. |
+| `bloodkit abi-check old.json new.json` | Compare manifests or passports. |
+| `bloodkit pack config.json` | Package an already compiled, supported import-free module. |
+| `bloodkit build config.json` | Invoke the official Blood compiler and package its output. |
+| `bloodkit verify package-directory` | Verify a BloodKit-generated module hash, ABI, declarations and loaders. |
+| `bloodkit --help` | List commands. |
+
+The library is also an ESM API with TypeScript declarations. For custom tooling:
+
+```js
+import { readFile } from 'node:fs/promises';
+import { inspectModule } from '@viktosou/bloodkit';
+
+const metadata = inspectModule(await readFile('module.wasm'));
+console.log(metadata.imports, metadata.exports);
+```
+
+See the [public TypeScript API](https://github.com/z99wE/BloodKit/blob/main/src/index.d.ts) for `WasmImport`, `ModuleInspection`, `ReleaseOptions`, `ReleasePassport` and the other exported functions.
+
+## Supported Wasm boundaries
+
+| Capability | Inspection / opt-in release-check | Generated loaders / pack |
+| --- | --- | --- |
+| Import-free core Wasm | Yes | Supported scalar exports |
+| Host function, table, memory, global, tag imports | Yes, supported encodings | No |
+| i32/i64/f32/f64 | Yes | Yes |
+| Common funcref/externref, SIMD v128, multi-result functions | Raw metadata | No |
+| Typed references/GC, memory64/table64, unsupported custom encodings | Reject unsupported types/encodings | No |
+| WASI or component-model runtime | Not provided | No |
+| Semantic or security certification | No | No |
+
+Engine feature support varies by Node version. Non-function exports are shown by detailed inspection, but the public export ABI fingerprint covers selected functions only. Host-import checking is not host provisioning or a runtime compatibility test. Use trusted packages and normal resource controls; validation can consume resources. See [Security policy](https://github.com/z99wE/BloodKit/blob/main/SECURITY.md).
 
 ## Evidence
 
-`npm test` validates binary signature extraction and generated package execution using a clearly labelled generic Wasm fixture. `npm run demo` and `npm run bench` require an actual built `demo.wasm`; no synthetic fallback. The benchmark compares identical exact outputs using a JavaScript loop and a faster closed-form algorithm; results are environment-specific and not a compiler-wide claim.
+**Results, not marketing benchmarks.** BloodKit 0.2.0 was tested on Node 20, 22 and 24: 13 automated tests on each version, all passing, plus the full official Blood compiler, installed-package, Vite/browser and release-lab integration jobs.
 
-## Ecosystem and attribution
+- [Hosted CI for the final 0.2.0 candidate](https://github.com/z99wE/BloodKit/actions/runs/52248157949)
+- [Published-artifact inspection evidence and reproduction](https://github.com/z99wE/BloodKit/blob/main/docs/HOST-IMPORTS-EVIDENCE.md)
+- [Independent Bloodframe ABI pilot, merged upstream](https://github.com/Bloodstride-Labs/bloodframe/pull/71) (the pilot used 0.1.2)
 
-Blood is developed by Anomaly, licensed MIT. This is an independent project, not endorsed by Anomaly. See [Anomaly's license](https://github.com/z99wE/BloodKit/blob/main/docs/ANOMALY-LICENSE.txt), [third-party notices](https://github.com/z99wE/BloodKit/blob/main/docs/ANOMALY-THIRD-PARTY-NOTICES.md), and [research](https://github.com/z99wE/BloodKit/blob/main/docs/ROADMAP.md). BloodKit's original integration code is MIT licensed. Do not publish before owner approval and real compiler/browser CI verification. See [adoption and upstream plan](https://github.com/z99wE/BloodKit/blob/main/docs/ADOPTION.md).
+| Real public npm package tested | Inspection result | Opt-in release policy |
+| --- | --- | --- |
+| `@proseql/engine@0.16.0` | Both modules, 38 imports each | Pass |
+| `svgplot-wasm@1.0.0` and `2.5.0` | Line engine, 34/35 imports | Pass |
+| `@necpp-engine/wasm@0.11.0` | Both modules, 77/9 imports | Pass |
+| `open-industries@0.3.0` / `0.3.1` | Four / two modules inspected | Checked modules failed generic license/type inclusion policy |
+| `@grafeo-db/wasm` / `@grafeo-db/wasm-lite@0.6.4` | Both modules, 82 imports each | Failed generic license-file inclusion policy |
+| `@its-not-rocket-science/ananke@0.5.4` | Three import-free modules | Inspected; see artifact evidence |
 
-## Install a tested build from CI
+A failure above is a result of BloodKit's configured release policy, not a claim of legal noncompliance or application defects. These are third-party artifacts, not endorsements, and no third-party Wasm runtime was executed in the host-import smoke tests.
 
-Open the successful GitHub Actions run for the revision you want. Download and unzip **bloodkit-installable-packages**. It contains the CLI and an example library built with Blood. In a Node 20+ project, install them from your extracted directory:
+Try the independent [release lab](https://github.com/z99wE/BloodKit/blob/main/examples/adoption-lab/README.md) for two passing candidates and four deliberately blocked regressions:
 
 ```sh
-npm install --save-dev ./viktosou-bloodkit-0.1.0.tgz
-npm install ./bloodkit-demo-0.1.0.tgz
-npx --no-install bloodkit --help
-node --input-type=module -e "import {instantiate} from 'bloodkit-demo'; console.log((await instantiate()).bk_byte_sum(Uint8Array.of(2,3)))"
+git clone https://github.com/z99wE/BloodKit.git
+cd BloodKit
+npm --prefix examples/adoption-lab install --ignore-scripts --no-audit --no-fund --package-lock=false
+npm --prefix examples/adoption-lab test
 ```
 
-The example returns `5n`. Consumers only need Node. Library authors using the build command also need the configured Blood compiler, Clang, and the Wasm linker. Verify generated loaders with the same BloodKit revision that packaged them. The browser integration test serves a Vite production build over localhost and checks its result in Chromium.
+The lab uses a generic hand-encoded core Wasm fixture (not compiled Blood). [Open in Codespaces](https://codespaces.new/z99wE/BloodKit?quickstart=1); GitHub account quota applies. For the real Blood compiler example, the CI run retains installable package and compiled demo artifacts. The included benchmark compares equivalent outputs for a specific workload, not compiler-wide speed.
+
+## Questions and troubleshooting
+
+- **Do I need Blood?** No for inspection and release validation of already-built Wasm. Yes for `build` when compiling Blood source.
+- **Host imports require allowImports: true?** Set that flag in the release-check configuration to use inspection-only mode. Keep your project's original JS glue.
+- **Missing types or license?** Check the built package manifest, declared root types path, license filename and npm files allowlist. A generic policy may not suit every application package.
+- **Unsupported Wasm encoding?** Check the [supported boundaries](#supported-wasm-boundaries) and Node version; report reproducible metadata for an unsupported case.
+- **Can I publish my npm library with BloodKit?** BloodKit validates your candidate but does not publish it. Keep your existing manual or trusted publishing workflow.
+- **Is this a replacement for wasm-pack, Emscripten, Vite or Blood?** No. BloodKit complements existing tools rather than replacing them.
+- **Can I claim a matching ABI guarantees identical behavior?** No. Keep semantic tests, platform checks, provenance and exact-artifact hashing.
+
+## Contribute
+
+[Share an integration result](https://github.com/z99wE/BloodKit/issues/new?template=adoption-test.yml) · [Issues](https://github.com/z99wE/BloodKit/issues) · [Changelog](https://github.com/z99wE/BloodKit/blob/main/CHANGELOG.md) · [Adoption and upstream plan](https://github.com/z99wE/BloodKit/blob/main/docs/ADOPTION.md)
+
+For development, use Node 20+ and run `npm test`. For functional changes to the compiler integration, also run the real Blood compiler and browser checks described in CI. Include a minimal safe reproduction and expected vs. observed result; never upload credentials, private code or proprietary binaries.
+
+Blood is developed by Anomaly, under the MIT license. BloodKit is independent and is not affiliated with or endorsed by Anomaly. See [Blood attribution](https://github.com/z99wE/BloodKit/blob/main/docs/ANOMALY-LICENSE.txt) and [third-party notices](https://github.com/z99wE/BloodKit/blob/main/docs/ANOMALY-THIRD-PARTY-NOTICES.md).
+
+[MIT License](https://github.com/z99wE/BloodKit/blob/main/LICENSE) · [Sponsor development](https://github.com/sponsors/z99wE)

@@ -5,5 +5,5 @@
   "type": "module",
   "engines": {"node": ">=20"},
   "scripts": {"test": "node lab.mjs"},
-  "devDependencies": {"@viktosou/bloodkit": "0.1.1"}
+  "devDependencies": {"@viktosou/bloodkit": "0.2.0"}
 }
