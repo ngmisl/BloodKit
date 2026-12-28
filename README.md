@@ -223,7 +223,7 @@ Pass this as `bindings`. The generated `.d.ts` declares `bk_byte_sum(arg0: Uint8
 
 ## Boundary
 
-Generated packages support only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, f64, zero/one result) and the explicitly declared borrowed-byte-slice convention are supported. Generated bindings do not support borrowed outputs, arbitrary pointers, mutable output buffers, native ABI, WASI, host imports, async functions or automatic source type inference. Inspection-only support does not provide a WASI or host runtime. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
+Generated packages support only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, f64, zero/one result) and the explicitly declared borrowed-byte-slice convention. Generated bindings do not support borrowed outputs, arbitrary pointers, mutable output buffers, native ABI, WASI, host imports, async functions or automatic source type inference. Inspection-only support does not provide a WASI or host runtime. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
 
 ## Evidence
 
