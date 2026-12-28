@@ -13,7 +13,7 @@
 - Origin of code, third-party material, dependencies and licenses:
 - AI assistance, if used (what was generated, how you verified it):
 - [ ] I wrote or have the right to submit all changes under the project's MIT license.
-- [ ] I have read [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) and accept the review process.
+- [ ] I have read [CONTRIBUTING.md](https://github.com/z99wE/BloodKit/blob/main/CONTRIBUTING.md) and accept the review process.
 - [ ] I have reviewed the complete diff myself and can explain every changed line.
 
 If BloodKit is useful, please [star the repository](https://github.com/z99wE/BloodKit). Stars are voluntary and do not establish trust or buy approval.
