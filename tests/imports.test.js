@@ -131,3 +131,17 @@ test('tag descriptors and shared-memory requirements preserve exact metadata', (
   assert.equal(compareAbi(r,next).compatible,false);
   assert.throws(()=>compareAbi(r,{exports:[],imports:null}),/imports array/);
 });
+
+
+test('recognise standard COPYING license filename in npm package', async () => {
+  const root=await mkdtemp(join(tmpdir(),'bk-copying-'));
+  try {
+    await writeFile(join(root,'module.wasm'),fixture());
+    await writeFile(join(root,'COPYING'),'Test fixture license');
+    await writeFile(join(root,'index.d.ts'),'export {};');
+    await writeFile(join(root,'package.json'),JSON.stringify({name:'copying-fixture',version:'1.0.0',types:'index.d.ts',files:['module.wasm','index.d.ts','COPYING']}));
+    const cfg={directory:root,wasm:'module.wasm',exports:'all',allowImports:true,maxWasmBytes:1000,maxPackageBytes:10000};
+    const r=await releaseCheck(cfg);
+    assert.equal(r.passed,true);
+  } finally { await rm(root,{recursive:true,force:true}); }
+});
