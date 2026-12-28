@@ -33,5 +33,48 @@ export function compareAbi(previous,next){
   const removed=[],changed=[],added=[];
   for(const [name,e] of old){if(!current.has(name))removed.push(name);else if(abiFingerprint([e])!==abiFingerprint([current.get(name)]))changed.push(name);}
   for(const name of current.keys())if(!old.has(name))added.push(name);
-  return {compatible:!removed.length&&!changed.length,removed:removed.sort(),changed:changed.sort(),added:added.sort()};
+  const result = {compatible:!removed.length&&!changed.length,removed:removed.sort(),changed:changed.sort(),added:added.sort()};
+  if (previous.imports !== undefined || next.imports !== undefined) {
+    result.imports = compareImports(previous.imports === undefined ? [] : previous.imports, next.imports === undefined ? [] : next.imports);
+    result.compatible &&= result.imports.compatible;
+  }
+  return result;
+}
+
+// Order-independent multiset of host requirements. A repeated import name may
+// have several descriptors; compare the whole group instead of losing entries.
+function importGroups(imports) {
+  if (!Array.isArray(imports)) throw Error('Expected Wasm imports array');
+  const groups = new Map();
+  for (const item of imports) {
+    if (typeof item?.module !== 'string' || typeof item.name !== 'string') throw Error('Invalid Wasm import descriptor');
+    const key = JSON.stringify([item.module, item.name]);
+    let descriptor;
+    if (item.kind === 'function' || item.kind === 'tag') {
+      descriptor = { kind: item.kind, params: item.params, results: item.results };
+    } else if (item.kind === 'table') {
+      descriptor = { kind: item.kind, element: item.element, min: item.min, max: item.max };
+    } else if (item.kind === 'memory') {
+      descriptor = { kind: item.kind, min: item.min, max: item.max, shared: item.shared };
+    } else if (item.kind === 'global') {
+      descriptor = { kind: item.kind, type: item.type, mutable: item.mutable };
+    } else throw Error('Invalid Wasm import kind');
+    const list = groups.get(key) ?? [];
+    list.push(JSON.stringify(descriptor));
+    groups.set(key, list);
+  }
+  return [...groups.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([key, list]) => [key, list.sort()]);
+}
+export const importsFingerprint = imports => digest(JSON.stringify(importGroups(imports)));
+export function compareImports(previous, next) {
+  const old = new Map(importGroups(previous)), current = new Map(importGroups(next));
+  const removed = [], added = [], changed = [];
+  const name = key => { const [module, name] = JSON.parse(key); return { module, name }; };
+  for (const [key, value] of old) {
+    if (!current.has(key)) removed.push(name(key));
+    else if (!equal(value, current.get(key))) changed.push(name(key));
+  }
+  for (const key of current.keys()) if (!old.has(key)) added.push(name(key));
+  return { compatible: !added.length && !changed.length, removed, added, changed };
 }
