@@ -1,7 +1,7 @@
 {
   "name": "@viktosou/bloodkit",
-  "version": "0.1.1",
-  "description": "Build typed npm packages from Blood WebAssembly libraries and check Wasm exports, TypeScript declarations and package size before release.",
+  "version": "0.1.2",
+  "description": "Blood-to-npm packaging and WebAssembly release validation: typed JS bindings, ABI compatibility, npm tarball contents and size budgets.",
   "type": "module",
   "bin": {
     "bloodkit": "./src/cli.js"
@@ -15,7 +15,8 @@
   "files": [
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20"
@@ -42,7 +43,13 @@
     "abi-compatibility",
     "release-validation",
     "nodejs",
-    "vite"
+    "vite",
+    "wasm-packaging",
+    "wasm-abi",
+    "release-passport",
+    "github-actions",
+    "blood",
+    "npm-package"
   ],
   "publishConfig": {
     "access": "public",
