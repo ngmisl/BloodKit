@@ -18,7 +18,7 @@ For authors using the [Blood programming language](https://github.com/anomalyco/
 Install as a pinned development dependency in the project that creates your npm package:
 
 ```sh
-npm install --save-dev --save-exact @viktosou/bloodkit@0.2.0
+npm install --save-dev --save-exact @viktosou/bloodkit
 npx --no-install bloodkit --help
 ```
 
