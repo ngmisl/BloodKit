@@ -1,0 +1,40 @@
+name: star-gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  star-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require PR author to have starred this repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$AUTHOR" = "$OWNER" ]; then
+            echo "Author is the repo owner - bypassed."
+            exit 0
+          fi
+          slug_owner=${REPO%/*}; slug_repo=${REPO#*/}
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$slug_owner/$slug_repo/stargazers/$AUTHOR")
+          echo "stargazers check for $AUTHOR -> HTTP $code"
+          if [ "$code" = "204" ]; then
+            echo "$AUTHOR has starred $REPO - gate passed."
+            exit 0
+          elif [ "$code" = "404" ]; then
+            echo "::error::PR author $AUTHOR has not starred $REPO. Please star the repository, then re-run this check."
+            exit 1
+          else
+            echo "::error::Could not verify stargazer status (HTTP $code). Re-run this check; if it persists, contact the maintainer."
+            exit 1
+          fi
