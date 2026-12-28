@@ -13,7 +13,7 @@
 
 <p align="center"><strong>One library. Two release workflows.</strong><br>Illustrated comparison · <a href="https://github.com/z99wE/BloodKit/actions/runs/52134697753">verified Blood compiler and browser CI evidence</a></p>
 
-BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication.
+BloodKit is an independent, dependency-free CLI for packaging freestanding Blood WebAssembly (Wasm) libraries for Node.js and browsers, generating JavaScript loaders and TypeScript declarations, and validating npm release artifacts. Its packer-neutral release passport checks shipped files, public ABI compatibility and size budgets before publication. The opt-in inspection-only mode also supports host-importing core Wasm from other toolchains, including wasm-bindgen and Emscripten.
 
 [![npm release](https://img.shields.io/npm/v/@viktosou/bloodkit?label=npm&style=flat-square&color=9e3144)](https://www.npmjs.com/package/@viktosou/bloodkit) · [MIT License](https://github.com/z99wE/BloodKit/blob/main/LICENSE) · [Sponsor](https://github.com/sponsors/z99wE)
 
@@ -179,6 +179,34 @@ Run `node src/cli.js pack config.json` and `cd my-library && npm pack` (does not
 
 `node src/cli.js release-check examples/release-config.json` checks a package regardless of how its JS glue was made: actual npm dry-run file inclusion, declared types, license file, Wasm and compressed package size budgets, Wasm hash and public ABI compatibility against an optional previous passport. It does not run lifecycle scripts, install, execute or publish the package. It is a check, not a security audit or proof of semantic compatibility. Upstream binding suggestions and the existing `vite-plugin-blood` project overlap with our optional glue; use whichever binding tool suits the project and keep BloodKit as the release gate.
 
+## Inspect host-importing WebAssembly (0.2.0)
+
+Use BloodKit as a release checker for an existing npm package, including core Wasm built with wasm-bindgen, Emscripten or another toolchain. Keep the project's own JavaScript glue and runtime.
+
+```sh
+bloodkit inspect --details path/to/module.wasm
+bloodkit release-check release.json > passport.json
+```
+
+Example `release.json` (run from the package root):
+
+```json
+{
+  "directory": ".",
+  "wasm": "dist/module.wasm",
+  "allowImports": true,
+  "exports": ["public_function"],
+  "maxWasmBytes": 2000000,
+  "maxPackageBytes": 3000000
+}
+```
+
+Replace the path, names and budgets with your project's actual contract. For an exploration-only inventory, use `"exports": "all"`; production baselines should select the intended stable function exports. Add `"baseline": "previous-passport.json"` to compare against a trusted previous release. The opt-in v2 passport records all host import descriptors and an order-independent `importsSha256`, alongside the function-export ABI fingerprint and file/size checks. Newly required or changed imports fail compatibility; removed imports and added function exports are allowed. Changes to imported memory/table limits are conservatively treated as incompatible. Exported non-function names/kinds appear in `inspect --details` but are not part of the public function ABI fingerprint.
+
+The inspector validates the binary using the host WebAssembly engine and reads function imports, tables, memories, globals and tags, including common reference/SIMD value types and multi-result function signatures. It never instantiates the binary, calls a host function, or runs a start function. Unsupported GC/typed-reference, memory64/table64, custom page-size or other unsupported encodings fail rather than guessing. Engine features vary by Node version; this is not a semantic compatibility, security or reproducibility proof. See the [published-artifact inspection evidence](https://github.com/z99wE/BloodKit/blob/main/docs/HOST-IMPORTS-EVIDENCE.md) for real npm package results and reproduction commands.
+
+`pack`, `build`, `verify` and generated bindings remain import-free and scalar-only. A default release-check still rejects host imports; the new mode must be enabled explicitly. The published Marketplace action tag `action-v1.0.0` remains pinned to its existing CLI; use the 0.2.0 CLI for this new mode after release.
+
 ## One-command build and release checks
 
 With the official Blood compiler installed, use `node src/cli.js build examples/build-config.json` to type-check, compile and package without hand-writing JS glue. The compiler version must match the config. This delegates to the official compiler, not a replacement. Output directories must not exist already. `node src/cli.js verify generated-demo` verifies Wasm bytes, ABI fingerprint and generated declarations; it is an integrity/consistency check, not cryptographic provenance or an audit of the whole package. `node src/cli.js abi-check old/bloodkit.json generated-demo/bloodkit.json` fails on a removed or changed public signature. It is useful as a CI release gate.
@@ -195,7 +223,7 @@ Pass this as `bindings`. The generated `.d.ts` declares `bk_byte_sum(arg0: Uint8
 
 ## Boundary
 
-Only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, f64, zero/one result) and the explicitly declared borrowed-byte-slice convention are supported. No borrowed outputs, arbitrary pointers, mutable output buffers, native ABI, WASI, host imports, async functions or automatic source type inference. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
+Generated packages support only import-free core Wasm modules with ordinary scalar exports (i32, i64, f32, f64, zero/one result) and the explicitly declared borrowed-byte-slice convention are supported. Generated bindings do not support borrowed outputs, arbitrary pointers, mutable output buffers, native ABI, WASI, host imports, async functions or automatic source type inference. Inspection-only support does not provide a WASI or host runtime. Explicitly select exported public functions; runtime internals are not exposed by default. Only package trusted code; executing arbitrary Wasm can use unbounded CPU/memory. New instances share a compiled module but not mutable instance state.
 
 ## Evidence
 
