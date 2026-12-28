@@ -36,7 +36,7 @@ export async function releaseCheck({directory,wasm,exports,bindings={},maxWasmBy
   if(!listing||!Array.isArray(listing.files)||!Number.isSafeInteger(listing.size))throw Error('Unexpected npm pack listing');
   const files=new Set(listing.files.map(x=>x.path)),errors=[];
   if(!files.has(file))errors.push('Wasm is missing from npm tarball');
-  if(![...files].some(p=>/^licen[cs]e(?:[./-]|$)/i.test(p)))errors.push('License file is missing from npm tarball');
+  if(![...files].some(p=>/^(?:licen[cs]e|copying)(?:[./-]|$)/i.test(p)))errors.push('License file is missing from npm tarball');
   if(requireTypes){const types=meta.types??meta.typings??meta.exports?.['.']?.types;if(typeof types!=='string'||!files.has(types.replace(/^\.\//,'')))errors.push('Declared TypeScript types missing from npm tarball');}
   if(bytes.length>limit(maxWasmBytes,'maxWasmBytes'))errors.push('Wasm byte budget exceeded');
   if(listing.size>limit(maxPackageBytes,'maxPackageBytes'))errors.push('npm compressed byte budget exceeded');

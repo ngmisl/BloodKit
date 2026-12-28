@@ -1,6 +1,6 @@
 # Host-import inspection evidence
 
-Candidate: BloodKit 0.2.0 (unreleased). Tested on Linux, Node 24.24.0 and npm 11.21.3. These are published npm artifacts, not generated stand-ins. No third-party package lifecycle scripts, Wasm instances, or Wasm functions were executed. No source rebuild or semantic tests were performed.
+Release candidate: BloodKit 0.2.0. Tested on Linux, Node 24.24.0 and npm 11.21.3. These are published npm artifacts, not generated stand-ins. No third-party package lifecycle scripts, Wasm instances, or Wasm functions were executed. No source rebuild or semantic tests were performed.
 
 ## Published package inspection
 
@@ -30,9 +30,9 @@ Used `allowImports: true`, `exports: "all"`, 20,000,000 raw Wasm byte and 50,000
 | ProseQL | both | Pass |
 | SVGPlot | line engine | Pass |
 | OpenIndustries | OCCT and Forma runtime | Failed license-file and declared-type inclusion policy |
-| NECPP | both | Failed license-file inclusion policy |
+| NECPP | both | Pass after recognizing the standard COPYING license filename |
 
-The failure messages describe BloodKit's configured checks on extracted npm artifacts; they are not assertions of license noncompliance. No claim is made about runtime behavior, provenance, or other project requirements.
+The initial NECPP candidate incorrectly rejected its included COPYING file; the corrected checker passes both modules. The OpenIndustries failure messages describe BloodKit's configured checks on extracted npm artifacts; they are not assertions of license noncompliance. No claim is made about runtime behavior, provenance, or other project requirements.
 
 ## Reproduce one check
 
