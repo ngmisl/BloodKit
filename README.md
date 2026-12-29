@@ -4,6 +4,7 @@
   <p><strong>Build. Check. Ship.</strong></p>
   <p>WebAssembly release validation for npm. Blood-to-JavaScript packaging when you need it.</p>
   <p><a href="https://www.npmjs.com/package/@viktosou/bloodkit">npm</a> · <a href="#quickstart">Quickstart</a> · <a href="#release-validation-for-existing-wasm-packages">Release validation</a> · <a href="#github-actions">GitHub Actions</a> · <a href="#evidence">Evidence</a></p>
+  <p><a href="https://ngmisl.github.io/awesome-blood/"><img src="https://img.shields.io/badge/Awesome-Blood-7a1f2b" alt="Awesome Blood"></a></p>
   <img src="https://raw.githubusercontent.com/z99wE/BloodKit/main/docs/assets/bloodkit-cinematic.gif" alt="Illustration comparing manual WebAssembly packaging with the BloodKit release workflow" width="100%">
 </div>
 
